@@ -1,0 +1,180 @@
+"""
+TikTok Voice Pacing Processor
+-----------------------------
+Automatically removes dead air from raw Thai voiceover recordings without clipping
+initial/final consonants (45ms pre-pad, 55ms post-pad), applies 1.1x energetic
+TikTok speed (atempo=1.1, pitch preserved), and normalizes loudness (-16 LUFS).
+
+Usage:
+    python voice_pace.py input.mp3 output.mp3
+    python voice_pace.py input.mp3 output.mp3 --speed 1.1 --noise -35dB --min-silence 0.22
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+
+def get_ffmpeg_exe() -> str:
+    try:
+        import imageio_ffmpeg  # type: ignore
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        found = shutil.which("ffmpeg")
+        if found:
+            return found
+        raise RuntimeError("ffmpeg not found. Install with: python -m pip install imageio-ffmpeg")
+
+
+def probe_duration(ffmpeg: str, media_path: pathlib.Path) -> float:
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(media_path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", r.stderr)
+    if not m:
+        raise RuntimeError(f"Could not read duration of {media_path}")
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+
+
+def detect_speech_intervals(
+    ffmpeg: str,
+    audio_path: pathlib.Path,
+    noise_db: str = "-35dB",
+    min_silence: float = 0.22,
+    pad_pre: float = 0.045,
+    pad_post: float = 0.055,
+) -> list[tuple[float, float]]:
+    total = probe_duration(ffmpeg, audio_path)
+    r = subprocess.run(
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-i",
+            str(audio_path),
+            "-af",
+            f"silencedetect=noise={noise_db}:d={min_silence}",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+    silences: list[tuple[float, float]] = []
+    cur_start: float | None = None
+    for line in r.stderr.splitlines():
+        ms = re.search(r"silence_start:\s*([0-9.]+)", line)
+        me = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if ms:
+            cur_start = float(ms.group(1))
+        elif me and cur_start is not None:
+            silences.append((cur_start, float(me.group(1))))
+            cur_start = None
+    if cur_start is not None:
+        silences.append((cur_start, total))
+
+    speech: list[tuple[float, float]] = []
+    pos = 0.0
+    for s_start, s_end in silences:
+        if s_start - pos > 0.08:
+            speech.append((max(0.0, pos - pad_pre), min(total, s_start + pad_post)))
+        pos = s_end
+    if total - pos > 0.08:
+        speech.append((max(0.0, pos - pad_pre), total))
+
+    merged: list[tuple[float, float]] = []
+    for a, b in speech:
+        if merged and a <= merged[-1][1] + 0.03:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    return merged
+
+
+def process_voice(
+    input_path: pathlib.Path,
+    output_path: pathlib.Path,
+    speed: float = 1.1,
+    noise_db: str = "-35dB",
+    min_silence: float = 0.22,
+) -> float:
+    ffmpeg = get_ffmpeg_exe()
+    intervals = detect_speech_intervals(ffmpeg, input_path, noise_db=noise_db, min_silence=min_silence)
+    if not intervals:
+        raise RuntimeError(f"No speech detected in {input_path}")
+
+    parts = []
+    labels = []
+    for i, (a, b) in enumerate(intervals):
+        parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
+        labels.append(f"[s{i}]")
+
+    tail = f"atempo={speed:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+    if len(labels) == 1:
+        parts.append(f"{labels[0]}{tail}")
+    else:
+        parts.append(f"{''.join(labels)}concat=n={len(labels)}:v=0:a=1,{tail}")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    codec_args = (
+        ["-c:a", "libmp3lame", "-b:a", "192k"]
+        if output_path.suffix.lower() == ".mp3"
+        else ["-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le"]
+    )
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(input_path),
+        "-filter_complex",
+        ";".join(parts),
+        "-map",
+        "[aout]",
+        *codec_args,
+        str(output_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg failed:\n{res.stderr}")
+
+    raw_dur = probe_duration(ffmpeg, input_path)
+    out_dur = probe_duration(ffmpeg, output_path)
+    print(f"Processed {input_path.name}: {raw_dur:.2f}s -> {out_dur:.2f}s ({len(intervals)} segments, {speed}x)")
+    return out_dur
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Remove dead air and apply TikTok 1.1x voice pacing.")
+    parser.add_argument("input", type=pathlib.Path, help="Raw voiceover file (.mp3/.m4a/.wav)")
+    parser.add_argument("output", type=pathlib.Path, help="Processed output file (.mp3/.wav)")
+    parser.add_argument("--speed", type=float, default=1.1, help="Playback speed (default: 1.1)")
+    parser.add_argument("--noise", default="-35dB", help="Silence threshold (default: -35dB)")
+    parser.add_argument("--min-silence", type=float, default=0.22, help="Min silence duration to cut (s)")
+    args = parser.parse_args()
+
+    process_voice(args.input.resolve(), args.output.resolve(), args.speed, args.noise, args.min_silence)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(1)

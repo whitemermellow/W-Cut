@@ -1,0 +1,16 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,Noto Sans Thai W350,103,&H00FFFFFF,&H00FFFFFF,&H0019100B,&H78080000,0,0,0,0,100,100,0,0,1,0,0,5,10,10,10,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:03.00,Main,,0,0,0,,{\pos(526,1114)\fnNoto Sans Thai W350\fs79\frz0\bord6\shad0\1c&HFFFFFF&\3c&H241425&}ด้านหลังมี
+Dialogue: 4,0:00:00.00,0:00:03.00,Main,,0,0,0,,{\pos(526,1252)\fnNoto Sans Thai W900\fs180\frz3\bord21\shad0\1c&H241425&\3c&HFFFFFF&}ร่องเก็บสาย
+Dialogue: 5,0:00:00.00,0:00:03.00,Main,,0,0,0,,{\pos(526,1250)\fnNoto Sans Thai W900\fs180\frz3\bord13\shad0\1c&H934AFF&\3c&H241425&}ร่องเก็บสาย
+Dialogue: 6,0:00:00.00,0:00:03.00,Main,,0,0,0,,{\pos(526,1243)\fnNoto Sans Thai W900\fs180\frz3\bord9\shad0\1c&H934AFF&\3c&H934AFF&}ร่องเก็บสาย
+Dialogue: 7,0:00:00.00,0:00:03.00,Main,,0,0,0,,{\pos(526,1236)\fnNoto Sans Thai W900\fs180\frz3\bord8\shad0\1c&H42E9FF&\3c&H241425&}ร่อง{\1c&HFFFFFF&}เก็บ{\1c&HD6FF46&}สาย

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thai Cartoon Pop"
+  short_description: "Thai sticker captions in Sticker Bounce and Jelly Pop styles"
+  default_prompt: "Use $thai-cartoon-pop to add compact animated Thai text to my clip."
