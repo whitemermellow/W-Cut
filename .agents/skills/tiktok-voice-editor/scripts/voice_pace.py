@@ -104,6 +104,23 @@ def detect_speech_intervals(
     return merged
 
 
+def measure_volume(ffmpeg: str, audio_path: pathlib.Path) -> tuple[float, float]:
+    """Return (mean_volume_db, max_volume_db) via ffmpeg volumedetect."""
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(audio_path), "-af", "volumedetect", "-vn", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    mean_m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", r.stderr)
+    max_m = re.search(r"max_volume:\s*([-\d.]+)\s*dB", r.stderr)
+    return (
+        float(mean_m.group(1)) if mean_m else -30.0,
+        float(max_m.group(1)) if max_m else -10.0,
+    )
+
+
 def process_voice(
     input_path: pathlib.Path,
     output_path: pathlib.Path,
@@ -112,6 +129,7 @@ def process_voice(
     min_silence: float = 0.22,
 ) -> float:
     ffmpeg = get_ffmpeg_exe()
+    raw_mean, raw_max = measure_volume(ffmpeg, input_path)
     intervals = detect_speech_intervals(ffmpeg, input_path, noise_db=noise_db, min_silence=min_silence)
     if not intervals:
         raise RuntimeError(f"No speech detected in {input_path}")
@@ -122,7 +140,8 @@ def process_voice(
         parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
         labels.append(f"[s{i}]")
 
-    tail = f"atempo={speed:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+    # Target Orange Zone (-13 LUFS, peaks -6 to -2 dB) so voiceover stays dominant over SFX & BGM
+    tail = f"atempo={speed:.3f},loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
     if len(labels) == 1:
         parts.append(f"{labels[0]}{tail}")
     else:
@@ -153,9 +172,31 @@ def process_voice(
     if res.returncode != 0:
         raise RuntimeError(f"FFmpeg failed:\n{res.stderr}")
 
+    # Auto-check: if voiceover mean is still below -15 dB, apply extra makeup gain into Orange Zone
+    out_mean, out_max = measure_volume(ffmpeg, output_path)
+    if out_mean < -15.0:
+        boost_db = min(8.0, -13.5 - out_mean)
+        tmp_boost = output_path.with_suffix(".boost" + output_path.suffix)
+        res2 = subprocess.run(
+            [
+                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(output_path),
+                "-af", f"volume={boost_db:.1f}dB,alimiter=limit=0.84",
+                *codec_args, str(tmp_boost),
+            ],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if res2.returncode == 0:
+            tmp_boost.replace(output_path)
+            out_mean, out_max = measure_volume(ffmpeg, output_path)
+
     raw_dur = probe_duration(ffmpeg, input_path)
     out_dur = probe_duration(ffmpeg, output_path)
-    print(f"Processed {input_path.name}: {raw_dur:.2f}s -> {out_dur:.2f}s ({len(intervals)} segments, {speed}x)")
+    print(
+        f"Processed {input_path.name}: {raw_dur:.2f}s -> {out_dur:.2f}s ({len(intervals)} segments, {speed}x)\n"
+        f"  Voice level: raw({raw_mean:.1f} dB / peak {raw_max:.1f} dB) -> "
+        f"Orange Zone({out_mean:.1f} dB / peak {out_max:.1f} dB)"
+    )
     return out_dur
 
 

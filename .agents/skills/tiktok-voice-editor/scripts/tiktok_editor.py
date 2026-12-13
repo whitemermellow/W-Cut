@@ -87,6 +87,23 @@ def resolve_asset(name: str, project_dir: pathlib.Path, skill_dir: pathlib.Path,
     raise FileNotFoundError(f"{kind} file not found: {name} (checked {project_dir} and {skill_dir})")
 
 
+def measure_volume(ffmpeg: str, media_path: pathlib.Path) -> tuple[float, float]:
+    """Return (mean_volume_db, max_volume_db) via ffmpeg volumedetect."""
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(media_path), "-af", "volumedetect", "-vn", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    mean_m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", r.stderr)
+    max_m = re.search(r"max_volume:\s*([-\d.]+)\s*dB", r.stderr)
+    return (
+        float(mean_m.group(1)) if mean_m else -30.0,
+        float(max_m.group(1)) if max_m else -10.0,
+    )
+
+
 def mix_sfx(
     ffmpeg: str,
     voice_wav: pathlib.Path,
@@ -96,12 +113,23 @@ def mix_sfx(
     bgm_cfg: dict | None = None,
     project_bgm_dir: pathlib.Path | None = None,
 ) -> None:
+    """Ensure voiceover sits in the Orange Zone (-13 LUFS, peaks -6 to -2 dB) above all SFX & BGM."""
+    v_mean, v_max = measure_volume(ffmpeg, voice_wav)
+    # Boost voiceover into Orange Zone if quieter than -15 dB; keep peaks safely below red (0 dB)
+    voice_filter = "loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84"
+    if v_mean < -15.0:
+        boost = min(8.0, -13.5 - v_mean)
+        voice_filter = f"volume={boost:.1f}dB,{voice_filter}"
+
     if not sfx_events and not bgm_cfg:
-        shutil.copyfile(voice_wav, out_wav)
+        run_ffmpeg(
+            ffmpeg,
+            ["-i", str(voice_wav), "-af", voice_filter, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
+        )
         return
 
     inputs = ["-i", str(voice_wav)]
-    parts = ["[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[v0]"]
+    parts = [f"[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,{voice_filter}[v0]"]
     labels = ["[v0]"]
     next_idx = 1
 
@@ -112,11 +140,12 @@ def mix_sfx(
             SKILL_BGM_DIR,
             "BGM",
         )
-        bgm_vol = float(bgm_cfg.get("volume", 0.14))
+        # Keep BGM strictly ~16-18 dB below voiceover (-30 LUFS) so voiceover always dominates
+        bgm_vol = float(bgm_cfg.get("volume", 1.0))
         inputs += ["-stream_loop", "-1", "-i", str(bgm_path)]
         parts.append(
             f"[{next_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
-            f"volume={bgm_vol:.3f}[bgm0]"
+            f"loudnorm=I=-30:TP=-12:LRA=11,volume={bgm_vol:.3f}[bgm0]"
         )
         labels.append("[bgm0]")
         next_idx += 1
@@ -124,7 +153,8 @@ def mix_sfx(
     for ev in sfx_events:
         sfx_path = resolve_asset(ev["file"], project_sfx_dir, SKILL_SFX_DIR, "SFX")
         delay_ms = max(0, int(round(float(ev["at"]) * 1000)))
-        vol = float(ev.get("volume", 0.5))
+        # Keep SFX strictly below voiceover (6-10 dB quieter than Orange Zone voice)
+        vol = min(float(ev.get("volume", 0.45)), 0.65)
         inputs += ["-i", str(sfx_path)]
         lbl = f"[s{next_idx}]"
         parts.append(
@@ -136,12 +166,14 @@ def mix_sfx(
 
     parts.append(
         f"{''.join(labels)}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0,"
-        f"alimiter=limit=0.95[aout]"
+        f"alimiter=limit=0.89[aout]"
     )
     run_ffmpeg(
         ffmpeg,
         [*inputs, "-filter_complex", ";".join(parts), "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
     )
+    f_mean, f_max = measure_volume(ffmpeg, out_wav)
+    print(f"Audio levels -> voice raw: {v_mean:.1f} dB (peak {v_max:.1f} dB) | final mix: {f_mean:.1f} dB (peak {f_max:.1f} dB)")
 
 
 def render_segment(ffmpeg: str, clip: pathlib.Path, start: float, duration: float, out_path: pathlib.Path) -> None:

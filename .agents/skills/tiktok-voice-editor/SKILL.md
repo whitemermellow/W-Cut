@@ -46,7 +46,11 @@ python scripts/voice_pace.py <raw_audio> <project_dir>/audio/voice_1.1x.mp3
 ```
 
 - Strips dead air (`-35dB`, `min_silence=0.22s`) with `45ms` pre-pad + `55ms` post-pad so Thai consonants never clip.
-- Applies `atempo=1.1` (natural pitch preserved) + `loudnorm` (`-16 LUFS`).
+- Applies `atempo=1.1` (natural pitch preserved).
+- **Mandatory Audio Level Rule (Voiceover = Loudest, Orange Zone):**
+  - Always measure voiceover loudness via `volumedetect` before mixing.
+  - Boost voiceover gain into the **Orange Zone (`-13 LUFS`, mean `-12` to `-14 dB`, peaks `-6` to `-2 dB`, safely limited below `0 dB` red clipping)** so it is clearly louder than ALL other audio. If raw voiceover mean is below `-15 dB`, automatically apply makeup gain up into the Orange Zone.
+  - **Strict loudness hierarchy:** Voiceover (`-13 LUFS` / Orange Zone) > SFX (`6–10 dB` lower, capped `<= 0.65`) > BGM (`-30 LUFS`, `~16–18 dB` below voiceover).
 - Listen to `<project_dir>/audio/voice_1.1x.mp3` with `read_file` to transcribe every beat and exact timestamps.
 
 ### 2. Inspect Video Clips Visually
@@ -81,7 +85,7 @@ python scripts/tiktok_editor.py --project-dir <project_dir> --audio <project_dir
 ```
 
 Always verify before delivering:
-1. Check `volumedetect` (`mean_volume` `-16` to `-20 dB`, `max_volume < 0 dB`).
+1. Check `volumedetect` on `output/final_tiktok.mp4` confirming voiceover dominates in the **Orange Zone** (`mean_volume` `-12` to `-15 dB`, `max_volume` `-2` to `-1 dB`, zero red clipping at `0 dB`) and clearly louder than SFX & BGM.
 2. Extract 4 sample frames into a horizontal preview strip and inspect with `read_file` to confirm `Noto Sans Thai` bold/regular contrast, clean overlay placement, zero clipping, and TikTok Safe Zone compliance.
 
 ## TikTok Shop Compliance
