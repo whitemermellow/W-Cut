@@ -26,6 +26,7 @@ TARGET_HEIGHT = 1920
 TARGET_FPS = 30
 SKILL_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILL_SFX_DIR = SKILL_ROOT / "assets" / "sfx"
+SKILL_BGM_DIR = SKILL_ROOT / "assets" / "bgm"
 SKILL_OVERLAYS_DIR = SKILL_ROOT / "assets" / "overlays"
 SKILL_FONTS_DIR = SKILL_ROOT / "assets" / "fonts"
 
@@ -92,26 +93,46 @@ def mix_sfx(
     sfx_events: list[dict],
     project_sfx_dir: pathlib.Path,
     out_wav: pathlib.Path,
+    bgm_cfg: dict | None = None,
+    project_bgm_dir: pathlib.Path | None = None,
 ) -> None:
-    if not sfx_events:
+    if not sfx_events and not bgm_cfg:
         shutil.copyfile(voice_wav, out_wav)
         return
 
     inputs = ["-i", str(voice_wav)]
     parts = ["[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[v0]"]
     labels = ["[v0]"]
+    next_idx = 1
 
-    for idx, ev in enumerate(sfx_events, start=1):
+    if bgm_cfg and bgm_cfg.get("file"):
+        bgm_path = resolve_asset(
+            bgm_cfg["file"],
+            project_bgm_dir or (project_sfx_dir.parent / "bgm"),
+            SKILL_BGM_DIR,
+            "BGM",
+        )
+        bgm_vol = float(bgm_cfg.get("volume", 0.14))
+        inputs += ["-stream_loop", "-1", "-i", str(bgm_path)]
+        parts.append(
+            f"[{next_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+            f"volume={bgm_vol:.3f}[bgm0]"
+        )
+        labels.append("[bgm0]")
+        next_idx += 1
+
+    for ev in sfx_events:
         sfx_path = resolve_asset(ev["file"], project_sfx_dir, SKILL_SFX_DIR, "SFX")
         delay_ms = max(0, int(round(float(ev["at"]) * 1000)))
         vol = float(ev.get("volume", 0.5))
         inputs += ["-i", str(sfx_path)]
-        lbl = f"[s{idx}]"
+        lbl = f"[s{next_idx}]"
         parts.append(
-            f"[{idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+            f"[{next_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
             f"volume={vol:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
         )
         labels.append(lbl)
+        next_idx += 1
 
     parts.append(
         f"{''.join(labels)}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0,"
@@ -215,6 +236,7 @@ def main() -> int:
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     segments = plan["segments"]
     sfx_events = plan.get("sfx", [])
+    bgm_cfg = plan.get("bgm")
     overlay_events = plan.get("overlays", [])
     tr_dur = float(plan.get("transition_duration", 0.25))
 
@@ -228,7 +250,7 @@ def main() -> int:
         )
 
         mixed_wav = tmp / "mixed.wav"
-        mix_sfx(ffmpeg, voice_wav, sfx_events, sfx_dir, mixed_wav)
+        mix_sfx(ffmpeg, voice_wav, sfx_events, sfx_dir, mixed_wav, bgm_cfg=bgm_cfg, project_bgm_dir=proj / "bgm")
 
         use_tr = len(segments) > 1 and tr_dur > 0 and any(s.get("transition") for s in segments[:-1])
         seg_files: list[pathlib.Path] = []

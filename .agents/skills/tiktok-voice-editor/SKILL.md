@@ -18,6 +18,10 @@ When the user drops a raw voiceover audio file (or points to a project folder wi
 ## Bundled Assets
 - **Fonts (`assets/fonts/`):** Official static `Noto Sans Thai` weights (`300 Light`, `400 Regular`, `500 Medium`, `600 SemiBold`, `700 Bold`, `800 ExtraBold`) — auto-loaded by `tiktok_editor.py` via `fontsdir`.
 - **SFX (`assets/sfx/`):** `shutter.wav`, `riser_01.wav`, `teleren.wav`, `cartoon_boing.wav`, `sparkle_attack.wav`, `coin.wav`.
+- **BGM (`assets/bgm/`, Mixkit Free Stock Music — mix quietly at `volume: 0.12–0.16` under voiceover via `cut_plan.json` `"bgm": {"file": "...", "volume": 0.14}`):**
+  - `comical_playful.mp3` (*Comical – Ahjay Stelino*) — ขี้เล่น ตลก น่ารัก (เหมาะกับแนว Jelly Pop / คลิปสนุก)
+  - `owies_ukulele_home.mp3` (*Owies Ukulele – Michael Ramir C.*) — สดใส เป็นกันเอง (เหมาะกับของใช้ในบ้าน / ไลฟ์สไตล์)
+  - `close_up_tech.mp3` (*Close Up – Michael Ramir C.*) — ทันสมัย เทคโนโลยี (เหมาะกับอุปกรณ์ไอที / พาวเวอร์แบงก์ / แกดเจ็ต)
 - **Transparent Animation Overlays (`assets/overlays/`, 512x512 Apache 2.0 Google Noto Animated Emoji):**
   - `lightning.gif` — fast charging, power, gaming energy
   - `sparkle.gif` — shiny specs, มอก. quality, product reveal
