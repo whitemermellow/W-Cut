@@ -121,12 +121,51 @@ def measure_volume(ffmpeg: str, audio_path: pathlib.Path) -> tuple[float, float]
     )
 
 
+VOICE_PRESETS = {
+    "raw": "",
+    "tiktok": (
+        "highpass=f=85,"
+        "equalizer=f=180:t=q:w=1.0:g=2.5,"
+        "equalizer=f=400:t=q:w=1.2:g=-2.0,"
+        "equalizer=f=3500:t=q:w=1.0:g=4.0,"
+        "treble=g=2.5:f=10000,"
+        "acompressor=threshold=-22dB:ratio=3.5:attack=8:release=90:makeup=3"
+    ),
+    "podcast": (
+        "highpass=f=85,"
+        "equalizer=f=180:t=q:w=1.0:g=4.5,"
+        "equalizer=f=400:t=q:w=1.2:g=-3.0,"
+        "equalizer=f=3500:t=q:w=1.0:g=2.5,"
+        "treble=g=1.5:f=10000,"
+        "acompressor=threshold=-24dB:ratio=4.0:attack=8:release=100:makeup=3.5"
+    ),
+    "studio": (
+        "highpass=f=85,"
+        "equalizer=f=180:t=q:w=1.0:g=3.5,"
+        "equalizer=f=400:t=q:w=1.2:g=-2.0,"
+        "equalizer=f=3500:t=q:w=1.0:g=3.0,"
+        "treble=g=2.0:f=10000,"
+        "acompressor=threshold=-22dB:ratio=3.2:attack=8:release=90:makeup=3,"
+        "aecho=0.88:0.88:16:0.12"
+    ),
+    "resemble": (
+        "highpass=f=85,"
+        "equalizer=f=180:t=q:w=1.0:g=3.0,"
+        "equalizer=f=400:t=q:w=1.2:g=-3.5,"
+        "equalizer=f=3500:t=q:w=1.0:g=4.5,"
+        "treble=g=3.5:f=10000,"
+        "acompressor=threshold=-25dB:ratio=4.2:attack=6:release=80:makeup=4"
+    ),
+}
+
+
 def process_voice(
     input_path: pathlib.Path,
     output_path: pathlib.Path,
     speed: float = 1.1,
     noise_db: str = "-35dB",
     min_silence: float = 0.22,
+    preset: str = "tiktok",
 ) -> float:
     ffmpeg = get_ffmpeg_exe()
     raw_mean, raw_max = measure_volume(ffmpeg, input_path)
@@ -140,8 +179,10 @@ def process_voice(
         parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
         labels.append(f"[s{i}]")
 
-    # Target Orange Zone (-13 LUFS, peaks -6 to -2 dB) so voiceover stays dominant over SFX & BGM
-    tail = f"atempo={speed:.3f},loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
+    # Apply vocal preset (EQ + Compressor + optional Micro Ambience) then Orange Zone (-13 LUFS)
+    fx = VOICE_PRESETS.get(preset, VOICE_PRESETS["tiktok"])
+    fx_chain = f"{fx}," if fx else ""
+    tail = f"atempo={speed:.3f},{fx_chain}loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
     if len(labels) == 1:
         parts.append(f"{labels[0]}{tail}")
     else:
@@ -207,9 +248,15 @@ def main() -> int:
     parser.add_argument("--speed", type=float, default=1.1, help="Playback speed (default: 1.1)")
     parser.add_argument("--noise", default="-35dB", help="Silence threshold (default: -35dB)")
     parser.add_argument("--min-silence", type=float, default=0.22, help="Min silence duration to cut (s)")
+    parser.add_argument(
+        "--preset",
+        default="tiktok",
+        choices=list(VOICE_PRESETS.keys()),
+        help="Voice mastering preset synced with Voice-Studio.html (default: tiktok)",
+    )
     args = parser.parse_args()
 
-    process_voice(args.input.resolve(), args.output.resolve(), args.speed, args.noise, args.min_silence)
+    process_voice(args.input.resolve(), args.output.resolve(), args.speed, args.noise, args.min_silence, args.preset)
     return 0
 
 

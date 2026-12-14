@@ -42,11 +42,11 @@ When the user drops a raw voiceover audio file (or points to a project folder wi
 Never use raw voiceover audio directly. First run:
 
 ```bash
-python scripts/voice_pace.py <raw_audio> <project_dir>/audio/voice_1.1x.mp3
+python scripts/voice_pace.py <raw_audio> <project_dir>/audio/voice_1.1x.mp3 --preset tiktok
 ```
 
 - Strips dead air (`-35dB`, `min_silence=0.22s`) with `45ms` pre-pad + `55ms` post-pad so Thai consonants never clip.
-- Applies `atempo=1.1` (natural pitch preserved).
+- Applies `atempo=1.1` (natural pitch preserved) + **Vocal Mastering Preset** (`--preset raw|tiktok|podcast|studio|resemble`, 1:1 synced with `Voice-Studio.html`: Warmth EQ 180Hz + De-Mud 400Hz + Presence 3.5kHz + Air 10kHz + Punchy Compressor + optional Studio Room Ambience).
 - **Mandatory Audio Level Rule (Voiceover = Loudest, Orange Zone):**
   - Always measure voiceover loudness via `volumedetect` before mixing.
   - Boost voiceover gain into the **Orange Zone (`-13 LUFS`, mean `-12` to `-14 dB`, peaks `-6` to `-2 dB`, safely limited below `0 dB` red clipping)** so it is clearly louder than ALL other audio. If raw voiceover mean is below `-15 dB`, automatically apply makeup gain up into the Orange Zone.

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Studio • แต่งเสียงพากย์ TikTok</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#242138;font:16px/1.55 "Noto Sans Thai","Leelawadee UI",sans-serif}
+main{width:min(1180px,93%);margin:auto;padding-bottom:4em}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid #d6d3ca;background:#fff;border-radius:12px;padding:9px 14px;font-weight:650;transition:border-color .15s,background .15s}
+button:hover{border-color:#6552ef}
+button[aria-pressed=true],.dark{background:#29243c;color:#fff;border-color:#29243c}
+header,.row,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #ddd9cf}
+header b{font:bold 22px Arial;letter-spacing:-1px}
+header b i{display:inline-block;background:#ff6b35;color:#fff;transform:rotate(-6deg);padding:6px 10px;border-radius:9px;margin-right:6px}
+nav{display:flex;gap:18px;align-items:center}
+a{color:inherit;text-decoration:none;font-weight:600}
+a:hover{color:#6247e9}
+.nav-pill{background:#ede9ff;color:#5030ad;padding:6px 12px;border-radius:10px;font-size:14px}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.2;letter-spacing:-1px;margin:8px 0}
+h2{margin:0 0 10px;font-size:22px}
+p{margin:6px 0 14px;color:#605d70}
+small,.tag{font-size:13px;font-weight:650}
+.tag{color:#ff6b35;letter-spacing:1.6px}
+article{margin:26px 0 18px}
+.lab{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.panel{border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:22px;min-width:0}
+.left{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.dropzone{background:#201e35;background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:19px 19px;color:#fff;padding:24px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative}
+.dropzone.drag{outline:3px dashed #ff9f1c;outline-offset:-8px}
+.file-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.browse-btn{background:#ff6b35;color:#fff;border-color:#ff6b35;padding:10px 18px;border-radius:12px;font-weight:700}
+.browse-btn:hover{background:#e85a27;border-color:#e85a27}
+.file-name{font-size:14px;color:#d9d4ff;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+canvas#wave{width:100%;height:110px;border-radius:12px;background:#151326;display:block;cursor:pointer}
+.meter-box{background:#151326;border-radius:12px;padding:10px 14px}
+.meter-head{display:flex;justify-content:space-between;font-size:12px;color:#c9c3e8;margin-bottom:6px;font-family:monospace}
+.meter-track{height:14px;background:#2b2744;border-radius:999px;overflow:hidden;position:relative}
+.meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2ecc71 0%,#2ecc71 62%,#ff9f1c 68%,#ff7a00 88%,#ff3b30 95%);transition:width 40ms linear}
+.meter-zone{position:absolute;top:0;bottom:0;left:66%;width:24%;border-left:2px dashed #ff9f1c;border-right:2px dashed #ff3b30;pointer-events:none}
+.zone-hint{font-size:11px;color:#ffb86c;margin-top:5px;display:flex;justify-content:space-between}
+.tools{padding:14px 20px;justify-content:flex-start;border-top:1px solid #eeeaf2}
+.tools button{font-size:14px}
+.presets-bar{padding:16px 20px;background:#fbfaff;border-top:1px solid #eeeaf2}
+.presets-bar label{display:block;font-size:13px;font-weight:700;color:#5030ad;margin-bottom:8px;letter-spacing:.5px}
+.preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.preset-tabs button{padding:10px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
+.preset-tabs button small{font-size:11px;opacity:.75;font-weight:500}
+.controls label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:11px 0 4px}
+.controls label span{font-family:monospace;color:#5030ad;background:#f4f2fa;padding:1px 7px;border-radius:6px;font-size:12px}
+.controls input[type=range]{width:100%;accent-color:#6552ef;cursor:pointer}
+.speed-row{display:flex;gap:6px;margin-top:4px}
+.speed-row button{flex:1;padding:7px 4px;font-size:13px;border-radius:10px}
+.resemble-card{margin-top:18px;border-radius:20px;background:#fff;border:1px solid #e3e0d6;padding:20px}
+.resemble-card code{display:block;background:#1e1c30;color:#c9f7ff;padding:12px 14px;border-radius:12px;font-size:13px;overflow-x:auto;margin:10px 0}
+textarea#cmd{width:100%;height:84px;margin-top:10px;border-radius:10px;border:1px solid #d6d3ca;padding:8px;font-family:monospace;font-size:12px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e70;font-size:14px}
+@media(max-width:880px){.lab{grid-template-columns:1fr}.preset-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <b><i>VOICE</i> STUDIO</b>
+  <nav>
+    <a href="Thai-Pop-Studio.html" class="nav-pill">✨ สลับไป Thai Pop Studio</a>
+    <a href="#resemble">🤖 Resemble Enhance</a>
+  </nav>
+</header>
+
+<article>
+  <div class="tag">W-CUT AUDIO MASTERING</div>
+  <h1>แต่งเสียงพากย์ TikTok ให้แน่น พุ่ง มีพลัง</h1>
+  <p>กด <b>Browse</b> เลือกไฟล์เสียงพากย์ของคุณ → เลือกแท็บสไตล์เสียง → ฟังเทียบก่อน-หลังแบบสดๆ พร้อมมิเตอร์จุดสีส้ม แล้วกดส่งออกไฟล์หรือคัดลอกสูตรให้ AI ได้เลย</p>
+</article>
+
+<section class="lab">
+  <div class="panel left">
+    <div class="dropzone" id="dropzone">
+      <div class="file-bar">
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="browse-btn" id="browse">📂 Browse ไฟล์เสียง...</button>
+          <input type="file" id="file-input" accept="audio/*" hidden>
+          <span class="file-name" id="file-name">ยังไม่ได้เลือกไฟล์ (ลากวางตรงนี้ได้)</span>
+        </div>
+        <span class="file-name" id="time-display">00:00 / 00:00</span>
+      </div>
+
+      <canvas id="wave" width="900" height="140" title="คลิกเพื่อเลื่อนตำแหน่งเล่นเสียง"></canvas>
+
+      <div class="meter-box">
+        <div class="meter-head">
+          <span>ระดับเสียงสด (VU Meter)</span>
+          <span id="db-readout">-∞ dB</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meter-fill"></div>
+          <div class="meter-zone" title="จุดสีส้มที่แนะนำ (-6 ถึง -2 dB)"></div>
+        </div>
+        <div class="zone-hint">
+          <span>เบาเกิน (-30 dB)</span>
+          <span>🟧 เป้าหมายเสียงพากย์: จุดสีส้ม (-6 ถึง -2 dB)</span>
+          <span>แดง 0 dB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets-bar">
+      <label>แถบเลือกสไตล์เสียง (คลิกเปลี่ยนฟังสดได้ทันที)</label>
+      <div class="preset-tabs" id="preset-tabs"></div>
+    </div>
+
+    <div class="tools">
+      <button class="dark" id="play" disabled>▶ เล่นเสียง</button>
+      <button id="ab-btn" disabled>สลับฟัง: เสียงแต่งแล้ว</button>
+      <button id="export-wav" disabled>⬇ บันทึกไฟล์ .WAV</button>
+      <button class="dark" id="copy-preset">คัดลอกสูตรเสียง (ให้ AI)</button>
+    </div>
+    <div style="padding:0 20px 14px"><textarea id="cmd" hidden></textarea></div>
+  </div>
+
+  <div class="panel controls">
+    <h2>ปรับจูนเสียงละเอียด</h2>
+
+    <label>ความอุ่น / เนื้อเสียง (Warmth 180Hz) <span id="v-warm">+3.0 dB</span></label>
+    <input type="range" id="s-warm" min="-6" max="8" step="0.5" value="3">
+
+    <label>ลดความอู้อี้ (De-Mud 400Hz) <span id="v-mud">-2.0 dB</span></label>
+    <input type="range" id="s-mud" min="-8" max="2" step="0.5" value="-2">
+
+    <label>ความคมพุ่ง (Presence 3.5kHz) <span id="v-pres">+3.5 dB</span></label>
+    <input type="range" id="s-pres" min="-4" max="8" step="0.5" value="3.5">
+
+    <label>ความใสปลายเสียง (Air 10kHz) <span id="v-air">+2.0 dB</span></label>
+    <input type="range" id="s-air" min="-4" max="6" step="0.5" value="2">
+
+    <label>ความแน่น / พุ่งใกล้หู (Compressor) <span id="v-comp">65%</span></label>
+    <input type="range" id="s-comp" min="0" max="100" step="5" value="65">
+
+    <label>ความฉ่ำแก้เสียงแห้ง (Studio Room) <span id="v-rev">12%</span></label>
+    <input type="range" id="s-rev" min="0" max="35" step="1" value="12">
+
+    <label>ดันความดังเข้าจุดสีส้ม (Gain) <span id="v-gain">+4.0 dB</span></label>
+    <input type="range" id="s-gain" min="-4" max="14" step="0.5" value="4">
+
+    <label>ความเร็วเสียงพูด (Speed) <span id="v-spd">1.10×</span></label>
+    <div class="speed-row" id="speed-row">
+      <button data-sp="1">1.0×</button>
+      <button data-sp="1.05">1.05×</button>
+      <button data-sp="1.1" aria-pressed="true">1.1×</button>
+      <button data-sp="1.15">1.15×</button>
+    </div>
+  </div>
+</section>
+
+<section class="resemble-card" id="resemble">
+  <div class="row">
+    <div>
+      <div class="tag">AI STUDIO RESTORATION (GITHUB)</div>
+      <h2 style="margin:4px 0">Resemble Enhance — AI ชุบชีวิตเสียงพากย์ 44.1 kHz</h2>
+    </div>
+    <button id="copy-resemble">คัดลอกคำสั่ง Resemble Enhance</button>
+  </div>
+  <p>ถ้าอยากใช้โมเดล AI ของ <b>resemble-ai/resemble-enhance</b> เพื่อลบเสียงรบกวนและเติมเนื้อเสียงสตูดิโอ (หรือเปิดหน้า Web UI ในเครื่อง) สามารถรันคำสั่งนี้ใน PowerShell ได้เลยครับ:</p>
+  <code id="resemble-cmd">resemble-enhance input_dir output_dir --denoise_only False</code>
+  <small>หมายเหตุ: ในหน้าเว็บนี้คุณสามารถเลือกแท็บ <b>Resemble Style</b> ด้านบนเพื่อจำลองโทนเสียงคมชัด 44.1kHz และ Export ใช้งานได้ทันทีโดยไม่ต้องรอโหลดโมเดล AI</small>
+</section>
+
+<footer>W-Cut Voice Studio • ทำงานออฟไลน์ 100% บนเบราว์เซอร์ (Web Audio API) · ใช้งานคู่กับ Thai-Pop-Studio.html</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const PRESETS=[
+  {id:'raw',     name:'ต้นฉบับ',      sub:'ไม่แต่ง',         warm:0,   mud:0,    pres:0,   air:0,   comp:0,  rev:0,  gain:0,   sp:1.0},
+  {id:'tiktok',  name:'TikTok ป้ายยา', sub:'พุ่ง คม ชัด',     warm:2.5, mud:-2.0, pres:4.0, air:2.5, comp:70, rev:8,  gain:4.5, sp:1.1},
+  {id:'podcast', name:'Podcast แน่น',  sub:'อุ่น มีพลัง',     warm:4.5, mud:-3.0, pres:2.5, air:1.5, comp:75, rev:10, gain:4.0, sp:1.1},
+  {id:'studio',  name:'Studio ฉ่ำ',    sub:'แก้เสียงแห้ง',    warm:3.5, mud:-2.0, pres:3.0, air:2.0, comp:65, rev:20, gain:4.0, sp:1.1},
+  {id:'resemble',name:'Resemble Style',sub:'ใสคม 44.1kHz',    warm:3.0, mud:-3.5, pres:4.5, air:3.5, comp:80, rev:6,  gain:5.0, sp:1.1},
+];
+
+let state={preset:'tiktok',warm:2.5,mud:-2.0,pres:4.0,air:2.5,comp:70,rev:8,gain:4.5,sp:1.1,bypass:false};
+let actx=null, audioBuffer=null, sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
+let nodes={}, analyser=null, rafId=null;
+
+function buildPresets(){
+  const box=$('preset-tabs');
+  box.replaceChildren();
+  PRESETS.forEach(p=>{
+    const b=document.createElement('button');
+    b.dataset.id=p.id;
+    b.setAttribute('aria-pressed',state.preset===p.id);
+    b.innerHTML='<strong>'+p.name+'</strong><small>'+p.sub+'</small>';
+    b.onclick=()=>{
+      state={...state,preset:p.id,warm:p.warm,mud:p.mud,pres:p.pres,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
+      syncUI();applyLiveParams();
+    };
+    box.append(b);
+  });
+}
+
+function makeRoomImpulse(ctx, dur=0.18, decay=3.5){
+  const len=Math.floor(ctx.sampleRate*dur);
+  const buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);
+    for(let i=0;i<len;i++){
+      d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+    }
+  }
+  return buf;
+}
+
+function createChain(ctx, dest){
+  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=85;
+  const warm=ctx.createBiquadFilter(); warm.type='lowshelf'; warm.frequency.value=180;
+  const mud=ctx.createBiquadFilter(); mud.type='peaking'; mud.frequency.value=400; mud.Q.value=1.2;
+  const pres=ctx.createBiquadFilter(); pres.type='peaking'; pres.frequency.value=3500; pres.Q.value=1.0;
+  const air=ctx.createBiquadFilter(); air.type='highshelf'; air.frequency.value=10000;
+  const comp=ctx.createDynamicsCompressor(); comp.attack.value=0.008; comp.release.value=0.09; comp.knee.value=12;
+  const dry=ctx.createGain();
+  const wet=ctx.createGain();
+  const conv=ctx.createConvolver(); conv.buffer=makeRoomImpulse(ctx);
+  const makeup=ctx.createGain();
+  const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-1.5; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.05;
+
+  hp.connect(warm); warm.connect(mud); mud.connect(pres); pres.connect(air); air.connect(comp);
+  comp.connect(dry); dry.connect(makeup);
+  comp.connect(conv); conv.connect(wet); wet.connect(makeup);
+  makeup.connect(lim); lim.connect(dest);
+  return {in:hp,hp,warm,mud,pres,air,comp,dry,wet,makeup,lim};
+}
+
+function setChainParams(ch, st){
+  const active=!st.bypass;
+  ch.hp.frequency.value=active?85:10;
+  ch.warm.gain.value=active?st.warm:0;
+  ch.mud.gain.value=active?st.mud:0;
+  ch.pres.gain.value=active?st.pres:0;
+  ch.air.gain.value=active?st.air:0;
+  const cRatio=active?(1+(st.comp/100)*4.5):1;
+  ch.comp.threshold.value=active?(-12-(st.comp/100)*16):0;
+  ch.comp.ratio.value=cRatio;
+  const wetAmt=active?(st.rev/100)*0.45:0;
+  ch.dry.gain.value=1-wetAmt*0.3;
+  ch.wet.gain.value=wetAmt;
+  ch.makeup.gain.value=active?Math.pow(10,st.gain/20):1;
+}
+
+function applyLiveParams(){
+  if(nodes.in) setChainParams(nodes,state);
+  if(sourceNode) sourceNode.playbackRate.value=state.sp;
+}
+
+function syncUI(){
+  const fmt=v=>(v>0?'+':'')+Number(v).toFixed(1)+' dB';
+  $('s-warm').value=state.warm; $('v-warm').textContent=fmt(state.warm);
+  $('s-mud').value=state.mud; $('v-mud').textContent=fmt(state.mud);
+  $('s-pres').value=state.pres; $('v-pres').textContent=fmt(state.pres);
+  $('s-air').value=state.air; $('v-air').textContent=fmt(state.air);
+  $('s-comp').value=state.comp; $('v-comp').textContent=state.comp+'%';
+  $('s-rev').value=state.rev; $('v-rev').textContent=state.rev+'%';
+  $('s-gain').value=state.gain; $('v-gain').textContent=fmt(state.gain);
+  $('v-spd').textContent=state.sp.toFixed(2)+'×';
+  [...$('speed-row').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.sp)===state.sp));
+  [...$('preset-tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===state.preset));
+  $('ab-btn').textContent=state.bypass?'สลับฟัง: ต้นฉบับ (Bypass)':'สลับฟัง: เสียงแต่งแล้ว';
+  $('ab-btn').setAttribute('aria-pressed',state.bypass);
+}
+
+['warm','mud','pres','air','comp','rev','gain'].forEach(k=>{
+  $('s-'+k).oninput=e=>{
+    state[k]=Number(e.target.value);
+    state.bypass=false;
+    syncUI();applyLiveParams();
+  };
+});
+[...$('speed-row').children].forEach(b=>{
+  b.onclick=()=>{state.sp=Number(b.dataset.sp);syncUI();applyLiveParams()};
+});
+
+function fmtTime(s){
+  if(!isFinite(s)||s<0)return'00:00';
+  const m=Math.floor(s/60),sec=Math.floor(s%60);
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+function drawWaveform(progress=0){
+  const cv=$('wave'), g=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#151326'; g.fillRect(0,0,W,H);
+  if(!audioBuffer){
+    g.fillStyle='#8c85b8'; g.font='16px "Noto Sans Thai",sans-serif'; g.textAlign='center';
+    g.fillText('คลิก Browse หรือลากไฟล์เสียง (.mp3 / .wav / .m4a) มาวางที่นี่',W/2,H/2+6);
+    return;
+  }
+  const data=audioBuffer.getChannelData(0), step=Math.ceil(data.length/W);
+  for(let x=0;x<W;x++){
+    let mn=1,mx=-1;
+    for(let i=0;i<step;i++){const v=data[x*step+i]||0;if(v<mn)mn=v;if(v>mx)mx=v}
+    const y1=(1-mx)*H/2, y2=(1-mn)*H/2;
+    g.fillStyle=(x/W<=progress)?'#ff9f1c':'#6552ef';
+    g.fillRect(x,y1,1,Math.max(2,y2-y1));
+  }
+}
+
+async function loadFile(file){
+  if(!file)return;
+  stopAudio();
+  fileName=file.name;
+  $('file-name').textContent=fileName;
+  if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  const arr=await file.arrayBuffer();
+  audioBuffer=await actx.decodeAudioData(arr);
+  offsetSec=0;
+  $('play').disabled=false; $('ab-btn').disabled=false; $('export-wav').disabled=false;
+  $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
+  drawWaveform(0);
+}
+
+function stopAudio(){
+  if(sourceNode){try{sourceNode.stop()}catch{} sourceNode.disconnect(); sourceNode=null}
+  playing=false;
+  $('play').textContent='▶ เล่นเสียง';
+  if(rafId){cancelAnimationFrame(rafId);rafId=null}
+  $('meter-fill').style.width='0%';
+  $('db-readout').textContent='-∞ dB';
+}
+
+function playAudio(){
+  if(!audioBuffer)return;
+  if(playing){
+    offsetSec+=(actx.currentTime-startAt)*state.sp;
+    if(offsetSec>=audioBuffer.duration) offsetSec=0;
+    stopAudio(); return;
+  }
+  if(actx.state==='suspended') actx.resume();
+  analyser=actx.createAnalyser(); analyser.fftSize=1024;
+  nodes=createChain(actx, analyser);
+  analyser.connect(actx.destination);
+  setChainParams(nodes,state);
+  sourceNode=actx.createBufferSource();
+  sourceNode.buffer=audioBuffer;
+  sourceNode.playbackRate.value=state.sp;
+  sourceNode.connect(nodes.in);
+  sourceNode.onended=()=>{if(playing){offsetSec=0;stopAudio();drawWaveform(0)}};
+  startAt=actx.currentTime;
+  sourceNode.start(0,offsetSec);
+  playing=true;
+  $('play').textContent='⏸ หยุด';
+  meterLoop();
+}
+
+function meterLoop(){
+  if(!playing||!analyser)return;
+  const buf=new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  let peak=0;
+  for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a}
+  const db=peak>0.0001?(20*Math.log10(peak)):-60;
+  const pct=Math.max(0,Math.min(100,((db+48)/48)*100));
+  $('meter-fill').style.width=pct.toFixed(1)+'%';
+  $('db-readout').textContent=db.toFixed(1)+' dB';
+  const cur=Math.min(audioBuffer.duration, offsetSec+(actx.currentTime-startAt)*state.sp);
+  $('time-display').textContent=fmtTime(cur)+' / '+fmtTime(audioBuffer.duration);
+  drawWaveform(cur/audioBuffer.duration);
+  rafId=requestAnimationFrame(meterLoop);
+}
+
+$('wave').onclick=e=>{
+  if(!audioBuffer)return;
+  const r=$('wave').getBoundingClientRect();
+  const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const wasPlaying=playing;
+  stopAudio();
+  offsetSec=p*audioBuffer.duration;
+  drawWaveform(p);
+  if(wasPlaying) playAudio();
+};
+
+$('browse').onclick=()=>$('file-input').click();
+$('file-input').onchange=e=>loadFile(e.target.files[0]);
+const dz=$('dropzone');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+dz.ondragleave=()=>dz.classList.remove('drag');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');loadFile(e.dataTransfer.files[0])};
+$('play').onclick=playAudio;
+$('ab-btn').onclick=()=>{state.bypass=!state.bypass;syncUI();applyLiveParams()};
+
+function bufferToWav(buf){
+  const nCh=buf.numberOfChannels, sr=buf.sampleRate, len=buf.length*nCh*2;
+  const ab=new ArrayBuffer(44+len), v=new DataView(ab);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+len,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,nCh,true);v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*2,true);
+  v.setUint16(32,nCh*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len,true);
+  let pos=44;
+  for(let i=0;i<buf.length;i++){
+    for(let ch=0;ch<nCh;ch++){
+      const s=Math.max(-1,Math.min(1,buf.getChannelData(ch)[i]));
+      v.setInt16(pos,s<0?s*0x8000:s*0x7FFF,true);pos+=2;
+    }
+  }
+  return new Blob([ab],{type:'audio/wav'});
+}
+
+$('export-wav').onclick=async()=>{
+  if(!audioBuffer)return;
+  $('export-wav').textContent='⏳ กำลังสร้างไฟล์...';
+  const outLen=Math.ceil(audioBuffer.length/state.sp)+Math.floor(audioBuffer.sampleRate*0.25);
+  const off=new OfflineAudioContext(audioBuffer.numberOfChannels,outLen,audioBuffer.sampleRate);
+  const ch=createChain(off,off.destination);
+  setChainParams(ch,state);
+  const src=off.createBufferSource();
+  src.buffer=audioBuffer; src.playbackRate.value=state.sp;
+  src.connect(ch.in); src.start(0);
+  const rendered=await off.startRendering();
+  const blob=bufferToWav(rendered);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fileName.replace(/\.[^.]+$/,'')+'_'+state.preset+'.wav';
+  a.click();
+  $('export-wav').textContent='⬇ บันทึกไฟล์ .WAV';
+};
+
+async function copyStr(s,btn){
+  try{await navigator.clipboard.writeText(s);const old=btn.textContent;btn.textContent='คัดลอกแล้ว ✓';setTimeout(()=>btn.textContent=old,1800)}
+  catch{$('cmd').value=s;$('cmd').hidden=false;$('cmd').select()}
+}
+
+$('copy-preset').onclick=()=>{
+  const p=PRESETS.find(x=>x.id===state.preset)||PRESETS[1];
+  const s='ใช้สูตรแต่งเสียงพากย์ $tiktok-voice-editor แบบ '+p.name
+    +' | Warmth '+state.warm+'dB | De-Mud '+state.mud+'dB | Presence '+state.pres+'dB | Air '+state.air+'dB'
+    +' | Compressor '+state.comp+'% | Room '+state.rev+'% | Gain '+state.gain+'dB (จุดสีส้ม -13 LUFS) | Speed '+state.sp+'x'
+    +' | voice_pace flags: --preset '+state.preset+' --speed '+state.sp;
+  copyStr(s,$('copy-preset'));
+};
+$('copy-resemble').onclick=()=>copyStr($('resemble-cmd').textContent,$('copy-resemble'));
+
+buildPresets();syncUI();drawWaveform(0);
+</script>
+</body>
+</html>
