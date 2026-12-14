@@ -145,7 +145,7 @@ def mix_sfx(
         inputs += ["-stream_loop", "-1", "-i", str(bgm_path)]
         parts.append(
             f"[{next_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
-            f"loudnorm=I=-30:TP=-12:LRA=11,volume={bgm_vol:.3f}[bgm0]"
+            f"loudnorm=I=-28:TP=-6:LRA=11,volume={bgm_vol * 0.80:.3f}[bgm0]"
         )
         labels.append("[bgm0]")
         next_idx += 1

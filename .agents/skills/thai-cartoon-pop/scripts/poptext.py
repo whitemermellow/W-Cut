@@ -141,16 +141,18 @@ def prepare_fonts(root, font_name="Noto Sans Thai"):
 
 @lru_cache(maxsize=64)
 def measure(words, font_name="Noto Sans Thai", weight=900):
-    """Measure shaped ink with the same libass engine used in the output."""
+    """Measure shaped ink on an exact 1080x1920 canvas matching PlayResX/PlayResY."""
     head = (ASSETS / "tight1.ass").read_text(encoding="utf8").split("Dialogue:")[0]
     fn_tag = font_ass_tag(font_name, weight)
+    band_h = 280
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         prepare_fonts(root, font_name)
         for j, word in enumerate(words):
+            cy = 160 + band_h * j
             head += (
                 r"Dialogue: 1,0:00:00.00,0:00:01.00,Main,,0,0,0,,"
-                + rf"{{\pos(540,{180 + 320 * j}){fn_tag}\fs180\bord0\shad0}}"
+                + rf"{{\an5\pos(540,{cy}){fn_tag}\fs180\1c&HFFFFFF&\bord0\shad0}}"
                 + word.strip()
                 + "\n"
             )
@@ -163,7 +165,7 @@ def measure(words, font_name="Noto Sans Thai", weight=900):
                 "-f",
                 "lavfi",
                 "-i",
-                f"color=black:s=1080x{320 * len(words)}:d=0.04:r=25",
+                "color=black:s=1080x1920:d=0.04:r=25",
                 "-vf",
                 "ass=measure.ass:fontsdir=fonts,format=gray",
                 "-frames:v",
@@ -176,10 +178,13 @@ def measure(words, font_name="Noto Sans Thai", weight=900):
         )
     result = []
     for j in range(len(words)):
-        band = pixels[j * 320 * 1080 : (j + 1) * 320 * 1080]
-        xs = [x for x in range(1080) if any(band[y * 1080 + x] > 16 for y in range(320))]
+        y0 = max(0, 20 + band_h * j)
+        y1 = min(1920, y0 + band_h)
+        band = pixels[y0 * 1080 : y1 * 1080]
+        h_rows = y1 - y0
+        xs = [x for x in range(1080) if any(band[y * 1080 + x] > 16 for y in range(h_rows))]
         if not xs:
-            result.append((120.0, 0.0))
+            result.append((180.0, 0.0))
         else:
             left, right = xs[0], xs[-1] + 1
             result.append((right - left, (left + right) / 2 - 540))
