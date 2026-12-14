@@ -1,6 +1,6 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pop Studio • คลังตัวอักษรเคลื่อนไหว</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#242138;font:16px/1.55 "Noto Sans Thai","Leelawadee UI",sans-serif}main{width:min(1180px,93%);margin:auto;padding-bottom:5em}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid #d6d3ca;background:white;border-radius:12px;padding:9px 15px;font-weight:650}button:hover{border-color:#6552ef}button[aria-pressed=true],.dark{background:#29243c;color:white;border-color:#29243c}header,.row,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:18px 0;border-bottom:1px solid #ddd9cf}header b{font:bold 22px Arial;letter-spacing:-1px}header b i{display:inline-block;background:#7154fa;color:#fff;transform:rotate(-7deg);padding:6px 9px;border-radius:9px}nav{display:flex;gap:20px}a{color:inherit;text-decoration:none;font-weight:600}a:hover{color:#6247e9}h1{font-size:clamp(30px,4vw,53px);line-height:1.23;letter-spacing:-1.3px;margin:8px 0}h2{margin:0;font-size:26px;letter-spacing:-.5px}p{margin:6px 0 14px;color:#605d70}small,.tag{font-size:13px;font-weight:650}.tag{color:#633fe4;letter-spacing:1.6px}article{margin:32px 0 22px}.lab{display:grid;grid-template-columns:1.72fr 1fr;gap:18px}.panel,.box{border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:22px;min-width:0}.left{padding:0;overflow:hidden;display:flex;flex-direction:column}.stage{background-color:#201e35;background-image:radial-gradient(#ffffff1c 1px,transparent 1px);background-size:19px 19px;color:white;position:relative;min-height:420px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:54px 16px 44px;overflow:hidden}.stage.pos-top{justify-content:flex-start}.stage.pos-bottom{justify-content:flex-end}.stage.pos-both{justify-content:space-between}.slot-bar{display:flex;gap:5px;margin-bottom:8px}.slot-bar button{flex:1;padding:6px 4px;font-size:13px;border-radius:9px}.fields-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pos-tag{font-size:11px;color:#b9b1df;letter-spacing:1px;opacity:.85;margin-bottom:2px}.slot-wrap{display:flex;flex-direction:column;align-items:center;width:100%}.amp-row{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.amp-row input[type=range]{flex:1;accent-color:#6552ef;cursor:pointer;padding:0;border:0}.amp-badge{min-width:52px;text-align:center;font-weight:700;font-size:13px;background:#f4f2fa;color:#5030ad;padding:5px 8px;border-radius:8px}.font-row{display:grid;grid-template-columns:1.6fr 1fr;gap:7px}.font-row select{width:100%;border:1px solid #dcd9e6;background:#fff;border-radius:10px;padding:8px 10px;font-size:14px}.stage>small{position:absolute;top:20px;left:24px;color:#d9d4ff}.stage>em{position:absolute;bottom:18px;right:22px;color:#a49bc9;font:13px monospace}.words{display:flex;align-items:center;white-space:nowrap;font-size:75px;line-height:1.6;font-weight:900;filter:drop-shadow(0 5px 0 var(--shadow)) drop-shadow(0 3px 0 white)}.word{display:inline-block;position:relative;transform-origin:50% 75%;paint-order:stroke fill;-webkit-text-stroke:.115em var(--edge);text-shadow:0 .065em 0 var(--edge)}.word:after{content:attr(data-t);position:absolute;inset:0;color:transparent;background:linear-gradient(110deg,transparent 40%,#ffffffea 49%,transparent 57%) var(--gloss,150%) 0/300% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:0;text-shadow:none;opacity:var(--shine,0)}.tools{padding:14px 20px;justify-content:flex-start}.tools select{border:0;background:#f4f2fa;padding:8px;border-radius:8px}.tools button{font-size:14px}.controls label{display:block;font-size:14px;font-weight:bold;margin:12px 0 6px}.controls input{width:100%;min-width:0;border-radius:10px;border:1px solid #dcd9e6;padding:9px 5px;text-align:center}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.controls small{color:#706a81}.line{justify-content:flex-start;gap:7px}.line button{font-size:14px;flex:1;white-space:nowrap;padding:9px 5px}.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.palette button{font:600 12px Arial;padding:9px 2px}.dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin:0 1px;border:1px solid #0002}.swatch{display:block;margin-bottom:5px}.desc{padding:16px 22px;border-top:1px solid #eeeaf2;background:#fbfaff}.desc strong{color:#6047d4}.desc p{margin:3px 0;font-size:15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:16px;min-width:0}.mini{width:100%;height:96px;overflow:hidden;background:#ede9ff;border-radius:10px;color:#5030ad;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;position:relative}.mini .word{-webkit-text-stroke:0;text-shadow:none}.card:nth-child(3n+2) .mini{background:#ffe7ce;color:#a5371b}.card:nth-child(3n) .mini{background:#d9f5ec;color:#166358}.card small{font-weight:500;opacity:.8}.card strong{font:bold 16px Arial;margin-top:6px}.examples{display:grid;grid-template-columns:1fr 1fr;gap:18px}video{width:100%;display:block;border-radius:14px;background:#151322}.box h3{margin:0 0 12px}.box{padding:16px}.box p{margin-bottom:0}details{margin-top:16px}summary{font-weight:bold;cursor:pointer;padding:12px 0}details video{max-height:65vh}footer{margin-top:35px;padding-top:15px;border-top:1px solid #d3cfc2;color:#625e70}button:focus-visible{outline:3px solid #a492ff} @media(max-width:850px){.lab,.examples{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.stage{min-height:255px}.panel{padding:16px}.left{padding:0}nav{gap:10px;font-size:14px}.tools{gap:6px;padding:12px}.card{padding:9px}.card strong{font-size:14px}.mini{font-size:23px}.tools button{padding:8px}article{margin:22px 0 16px}}
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#242138;font:16px/1.55 "Noto Sans Thai","Leelawadee UI",sans-serif}main{width:min(1180px,93%);margin:auto;padding-bottom:5em}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid #d6d3ca;background:white;border-radius:12px;padding:9px 15px;font-weight:650}button:hover{border-color:#6552ef}button[aria-pressed=true],.dark{background:#29243c;color:white;border-color:#29243c}header,.row,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:18px 0;border-bottom:1px solid #ddd9cf}header b{font:bold 22px Arial;letter-spacing:-1px}header b i{display:inline-block;background:#7154fa;color:#fff;transform:rotate(-7deg);padding:6px 9px;border-radius:9px}nav{display:flex;gap:20px}a{color:inherit;text-decoration:none;font-weight:600}a:hover{color:#6247e9}h1{font-size:clamp(30px,4vw,53px);line-height:1.23;letter-spacing:-1.3px;margin:8px 0}h2{margin:0;font-size:26px;letter-spacing:-.5px}p{margin:6px 0 14px;color:#605d70}small,.tag{font-size:13px;font-weight:650}.tag{color:#633fe4;letter-spacing:1.6px}article{margin:32px 0 22px}.lab{display:grid;grid-template-columns:1.72fr 1fr;gap:18px}.panel,.box{border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:22px;min-width:0}.left{padding:0;overflow:hidden;display:flex;flex-direction:column}.stage{background-color:#201e35;background-image:radial-gradient(#ffffff1c 1px,transparent 1px);background-size:19px 19px;color:white;position:relative;min-height:420px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:54px 16px 44px;overflow:hidden}.stage.pos-top{justify-content:flex-start}.stage.pos-bottom{justify-content:flex-end}.stage.pos-both{justify-content:space-between}.slot-bar{display:flex;gap:5px;margin-bottom:8px}.slot-bar button{flex:1;padding:6px 4px;font-size:13px;border-radius:9px}.fields-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pos-tag{font-size:11px;color:#b9b1df;letter-spacing:1px;opacity:.85;margin-bottom:2px}.slot-wrap{display:flex;flex-direction:column;align-items:center;width:100%}.amp-row{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.amp-row input[type=range]{flex:1;accent-color:#6552ef;cursor:pointer;padding:0;border:0}.amp-badge{min-width:52px;text-align:center;font-weight:700;font-size:13px;background:#f4f2fa;color:#5030ad;padding:5px 8px;border-radius:8px}.font-row{display:grid;grid-template-columns:1.6fr 1fr;gap:7px}.font-row select{width:100%;border:1px solid #dcd9e6;background:#fff;border-radius:10px;padding:8px 10px;font-size:14px}.word{will-change:transform,opacity;backface-visibility:hidden}.stage.lite .words{filter:none}.stage.lite .word:after{display:none}.stage>small{position:absolute;top:20px;left:24px;color:#d9d4ff}.stage>em{position:absolute;bottom:18px;right:22px;color:#a49bc9;font:13px monospace}.words{display:flex;align-items:center;white-space:nowrap;font-size:75px;line-height:1.6;font-weight:900;filter:drop-shadow(0 5px 0 var(--shadow)) drop-shadow(0 3px 0 white)}.word{display:inline-block;position:relative;transform-origin:50% 75%;paint-order:stroke fill;-webkit-text-stroke:.115em var(--edge);text-shadow:0 .065em 0 var(--edge)}.word:after{content:attr(data-t);position:absolute;inset:0;color:transparent;background:linear-gradient(110deg,transparent 40%,#ffffffea 49%,transparent 57%) var(--gloss,150%) 0/300% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:0;text-shadow:none;opacity:var(--shine,0)}.tools{padding:14px 20px;justify-content:flex-start}.tools select{border:0;background:#f4f2fa;padding:8px;border-radius:8px}.tools button{font-size:14px}.controls label{display:block;font-size:14px;font-weight:bold;margin:12px 0 6px}.controls input{width:100%;min-width:0;border-radius:10px;border:1px solid #dcd9e6;padding:9px 5px;text-align:center}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.controls small{color:#706a81}.line{justify-content:flex-start;gap:7px}.line button{font-size:14px;flex:1;white-space:nowrap;padding:9px 5px}.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.palette button{font:600 12px Arial;padding:9px 2px}.dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin:0 1px;border:1px solid #0002}.swatch{display:block;margin-bottom:5px}.desc{padding:16px 22px;border-top:1px solid #eeeaf2;background:#fbfaff}.desc strong{color:#6047d4}.desc p{margin:3px 0;font-size:15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:16px;min-width:0}.mini{width:100%;height:96px;overflow:hidden;background:#ede9ff;border-radius:10px;color:#5030ad;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;position:relative}.mini .word{-webkit-text-stroke:0;text-shadow:none}.card:nth-child(3n+2) .mini{background:#ffe7ce;color:#a5371b}.card:nth-child(3n) .mini{background:#d9f5ec;color:#166358}.card small{font-weight:500;opacity:.8}.card strong{font:bold 16px Arial;margin-top:6px}.examples{display:grid;grid-template-columns:1fr 1fr;gap:18px}video{width:100%;display:block;border-radius:14px;background:#151322}.box h3{margin:0 0 12px}.box{padding:16px}.box p{margin-bottom:0}details{margin-top:16px}summary{font-weight:bold;cursor:pointer;padding:12px 0}details video{max-height:65vh}footer{margin-top:35px;padding-top:15px;border-top:1px solid #d3cfc2;color:#625e70}button:focus-visible{outline:3px solid #a492ff} @media(max-width:850px){.lab,.examples{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.stage{min-height:255px}.panel{padding:16px}.left{padding:0}nav{gap:10px;font-size:14px}.tools{gap:6px;padding:12px}.card{padding:9px}.card strong{font-size:14px}.mini{font-size:23px}.tools button{padding:8px}article{margin:22px 0 16px}}
 </style>
 <main><header><b><i>POP</i> STUDIO</b><nav><a href="#lab">ทดลอง</a><a href="#catalog">12 ลูกเล่น</a><a href="#real">คลิปจริง</a></nav></header>
 <article id="lab"><div class="tag">KINETIC TYPOGRAPHY</div><h1>ตัวหนังสือดุ๊กดิ๊ก</h1><p>ลองพิมพ์คำไทย แล้วเทียบจังหวะเด้ง สี และความเร็วของแต่ละท่า</p></article>
@@ -11,6 +11,7 @@
 <label>ตำแหน่งแสดงข้อความ</label><div class="line" id="pos-bar"><button data-pos="top">บน (Top)</button><button data-pos="bottom">ล่าง (Bottom)</button><button data-pos="both" aria-pressed="true">บน + ล่าง</button></div>
 <label>ฟอนต์ภาษาไทย (ในเครื่อง) · น้ำหนัก</label><div class="font-row"><select id="font-pick" aria-label="เลือกฟอนต์"><option value="Noto Sans Thai" selected>Noto Sans Thai (มาตรฐาน)</option><option value="Kanit">Kanit (หนาแน่น ป้ายยา)</option><option value="Prompt">Prompt (โมเดิร์น คมชัด)</option><option value="Mitr">Mitr (โค้งมน น่ารัก)</option><option value="Playpen Sans Thai">Playpen Sans Thai (การ์ตูนดุ๊กดิ๊ก)</option><option value="Chakra Petch">Chakra Petch (ไซเบอร์ เกมมิ่ง)</option><option value="IBM Plex Sans Thai">IBM Plex Sans Thai (มินิมอล)</option><option value="IBM Plex Sans Thai Looped">IBM Plex Sans Thai Looped (มีหัว)</option><option value="Sriracha">Sriracha (ลายมือพู่กัน)</option><option value="Pattaya">Pattaya (ตัวเขียนพรีเมียม)</option><option value="Leelawadee UI">Leelawadee UI</option><option value="Tahoma">Tahoma</option></select><select id="font-weight" aria-label="น้ำหนักฟอนต์"><option value="400">ปกติ (400)</option><option value="600">กลาง (600)</option><option value="700">หนา (700)</option><option value="900" selected>หนาพิเศษ (900)</option></select></div>
 <label>ระดับการขยับ (มาก–น้อย)</label><div class="amp-row"><input type="range" id="amp" min="0" max="200" step="10" value="100" aria-label="ความแรงการขยับ"><span class="amp-badge" id="amp-val">100%</span></div><div class="slot-bar" id="amp-presets"><button data-a="0">นิ่ง</button><button data-a="50">เบา</button><button data-a="100" aria-pressed="true">ปกติ</button><button data-a="150">แรง</button><button data-a="200">จัดเต็ม</button></div>
+<label>ความลื่นไหลของแอนิเมชัน</label><div class="line" id="smooth-bar"><button data-sm="silky" aria-pressed="true">นุ่มลื่น (Silky)</button><button data-sm="snappy">เด้งคม (Snappy)</button><button data-sm="lite">ลื่นสุด 60fps (Lite)</button></div>
 <label>สไตล์หลัก</label><div class="line"><button id="one">01 Sticker Bounce</button><button id="two">02 Jelly Pop</button></div>
 <label>โหมดธีมสี</label><div class="line" id="cmode-bar"><button data-cm="gradient" aria-pressed="true">ไล่สีตามคำ</button><button data-cm="cycle">สลับสีธีม</button><button data-cm="accent">เน้นคำท้าย</button></div>
 <label>ธีมสี (12 ธีม)</label><div id="colors" class="palette"></div><p></p><small>เลือกจำนวนช่องคำ ตำแหน่ง บน/ล่าง และโหมดไล่สี แล้วกด "คัดลอกคำสั่ง" ส่งให้ AI ได้เลย</small></div></section>
@@ -37,7 +38,8 @@
 const $=id=>document.getElementById(id), names=Object.keys(palettes);
 const defaultWords=['สวัสดี','เก็บ','สาย','4แบบ','สุดคุ้ม','เลย'];
 let wordValues=['ร่อง','เก็บ','สาย','4แบบ','สุดคุ้ม','เลย'];
-let slotCount=3, posMode='both', colorMode='gradient', motionAmp=1.0, fontName='Noto Sans Thai', fontWeight='900';
+let slotCount=3, posMode='both', colorMode='gradient', motionAmp=1.0, smoothAmp=1.0, fontName='Noto Sans Thai', fontWeight='900', smoothMode='silky';
+let gridVisible=false;
 const moves=[
 ['Bounce','กระโดดขึ้นลง','ยกคำขึ้นแล้วตกกลับที่เดิม เหมาะกับคำที่อยากให้สะดุดตา'],
 ['Wiggle','โยกซ้ายขวา','แต่ละคำหมุนรอบฐานของตัวเอง เหมือนสติกเกอร์กำลังโยก'],
@@ -55,6 +57,7 @@ let style=0,theme=0,mode=-1,clock=0,playing=!matchMedia('(prefers-reduced-motion
 const titles=['Sticker Bounce','Jelly Pop'];
 const posLabels={top:'บน (Top)',bottom:'ล่าง (Bottom)',both:'บน + ล่าง (2 ตำแหน่ง)'};
 const cmLabels={gradient:'ไล่สีตามคำ',cycle:'สลับสีธีม',accent:'เน้นคำท้าย'};
+const smLabels={silky:'นุ่มลื่น (Silky)',snappy:'เด้งคม (Snappy)',lite:'ลื่นสุด 60fps (Lite)'};
 function ampLabel(pct){if(pct===0)return'นิ่ง';if(pct<=60)return'เบา';if(pct<=120)return'ปกติ';if(pct<=160)return'แรง';return'จัดเต็ม'}
 
 function mixHex(a,b,t){
@@ -99,6 +102,7 @@ function renderInputs(){
 
 [...$('pos-bar').children].forEach(b=>{b.onclick=()=>{posMode=b.dataset.pos;update()}});
 [...$('cmode-bar').children].forEach(b=>{b.onclick=()=>{colorMode=b.dataset.cm;update()}});
+[...$('smooth-bar').children].forEach(b=>{b.onclick=()=>{smoothMode=b.dataset.sm;update()}});
 
 function setAmpPct(pct){
   motionAmp=pct/100;
@@ -114,6 +118,11 @@ $('font-pick').onchange=e=>{fontName=e.target.value;update()};
 $('font-weight').onchange=e=>{fontWeight=e.target.value;update()};
 
 moves.forEach(([en,th],i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<div class="mini"></div><strong>'+String(i+1).padStart(2,'0')+' · '+en+'</strong><small>'+th+' · '+(i<7?'ในสกิล':'ทดลองบนเว็บ')+'</small>';$('grid').append(b);cards.push({b,n:spans(b.firstChild,['ดุ๊ก','ดิ๊ก'])});b.onclick=()=>{mode=i;reset();$('lab').scrollIntoView({block:'start'})}});
+
+// Only animate the 12 catalog cards when scrolled into view (massive 60fps boost!)
+if('IntersectionObserver' in window){
+  new IntersectionObserver(es=>{gridVisible=es[0].isIntersecting},{threshold:0.05}).observe($('grid'));
+}else{gridVisible=true}
 
 function fitEl(w){
   if(!w||!w.childElementCount) return;
@@ -148,10 +157,11 @@ function update(){
   $('two').setAttribute('aria-pressed',style===1);
   [...$('pos-bar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.pos===posMode));
   [...$('cmode-bar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===colorMode));
+  [...$('smooth-bar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===smoothMode));
   cards.forEach((c,i)=>c.b.setAttribute('aria-pressed',i===mode));
 
   const stage=$('stage');
-  stage.className='stage pos-'+posMode;
+  stage.className='stage pos-'+posMode+(smoothMode==='lite'?' lite':'');
   $('wrap-top').hidden=(posMode==='bottom');
   $('wrap-bottom').hidden=(posMode==='top');
 
@@ -170,10 +180,10 @@ function update(){
   fit();
 
   const pct=Math.round(motionAmp*100);
-  $('now').textContent='0'+(style+1)+' / '+titles[style]+'  •  T'+theme+' '+nm+'  •  '+fontName+' ('+fontWeight+')  •  แรงขยับ '+pct+'%';
+  $('now').textContent='0'+(style+1)+' / '+titles[style]+'  •  T'+theme+' '+nm+'  •  '+fontName+' ('+fontWeight+')  •  '+pct+'% '+smLabels[smoothMode];
   $('status').textContent=(mode<0?'FULL STYLE':mode<7?'SINGLE EFFECT':'WEB DEMO')+' · '+slotCount+' ช่อง · '+posLabels[posMode];
   $('name').textContent=mode<0?titles[style]:moves[mode][0]+' · '+moves[mode][1];
-  $('note').textContent=mode<0?(style?'ยืดหดและลอยเป็นคลื่น ไล่คำทุก 160 มิลลิวินาที':'เด้งขึ้นทีละคำทุก 135 มิลลิวินาที แล้วกระโดดและโยกต่อเนื่อง'):moves[mode][2];
+  $('note').textContent=mode<0?(style?'ยืดหดและลอยเป็นคลื่นต่อเนื่อง ลื่นเนียน 60fps':'เด้งขึ้นทีละคำแล้วกระโดดและโยกต่อเนื่อง ลื่นเนียนไม่สะดุด'):moves[mode][2];
   $('play').textContent=playing?'Ⅱ หยุด':'▶ เล่น';
   $('cmd').hidden=true;
   $('copy').textContent='คัดลอกคำสั่ง';
@@ -186,38 +196,83 @@ $('again').onclick=reset;
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ หยุด':'▶ เล่น'};
 $('copy').onclick=async()=>{
   const arr=getActiveWords(), pct=Math.round(motionAmp*100);
-  let s='ใช้ $thai-cartoon-pop แบบ 0'+(style+1)+' '+titles[style]+' ฟอนต์ '+fontName+' (น้ำหนัก '+fontWeight+') ธีม T'+theme+' '+names[theme]+' โหมดสี '+cmLabels[colorMode]+' แรงขยับ '+pct+'% ('+ampLabel(pct)+') ตำแหน่ง '+posLabels[posMode]+' แบ่งคำ '+arr.length+' ช่องตามนี้ '+JSON.stringify(arr)+' ให้คำไทยชิดกัน'+(mode<0?' และขยับต่อเนื่องตามตัวอย่าง':' ทดลองทำพรีวิวเน้น '+moves[mode][0]+' ('+moves[mode][1]+')'+(mode>6?' ซึ่งเป็นท่าตัวอย่างเพิ่มเติมใน HTML':''));
+  let s='ใช้ $thai-cartoon-pop แบบ 0'+(style+1)+' '+titles[style]+' ฟอนต์ '+fontName+' (น้ำหนัก '+fontWeight+') ธีม T'+theme+' '+names[theme]+' โหมดสี '+cmLabels[colorMode]+' แรงขยับ '+pct+'% ('+ampLabel(pct)+') ความลื่น '+smLabels[smoothMode]+' ตำแหน่ง '+posLabels[posMode]+' แบ่งคำ '+arr.length+' ช่องตามนี้ '+JSON.stringify(arr)+' ให้คำไทยชิดกัน'+(mode<0?' และขยับต่อเนื่องนุ่มลื่น':' ทดลองทำพรีวิวเน้น '+moves[mode][0]+' ('+moves[mode][1]+')'+(mode>6?' ซึ่งเป็นท่าตัวอย่างเพิ่มเติมใน HTML':''));
   try{await navigator.clipboard.writeText(s);$('copy').textContent='คัดลอกแล้ว ✓'}catch(e){$('cmd').value=s;$('cmd').hidden=false;$('cmd').select()}
 };
-function pose(el,m,j,time,amp=1){
-  const {sin,cos,exp,max,min}=Math,t=time%3.2,u=max(0,t-j*(style?.16:.135)),phase=u*6.3,beat=(u+.05)%1.06,jump=beat<.32?max(0,sin(beat*10))**2:0;
-  let x=0,y=0,r=0,s=1,h=1,ry=0,a=1;
-  if(amp===0){
-    el.style.transform='none';el.style.opacity=1;
+
+function pose(el,m,j,time,amp=1,sm='silky'){
+  const {sin,cos,exp,max,min,PI}=Math;
+  if(amp<0.005){
+    el.style.transform='translate3d(0,0,0)';el.style.opacity=1;
     el.style.setProperty('--shine',m===6?1:0);
     return;
   }
+  const stagger=style?.14:.12;
+  const u=max(0,time-j*stagger);
+  // Silky uses smooth continuous sine/cos curves (zero periodic reset snaps!)
+  // Snappy uses crisp energetic bounce envelope
+  const silky=(sm!=='snappy');
+  const freq=silky?4.4:6.2;
+  const phase=u*freq;
+  // Continuous smooth hop wave (no hard modulo snap!)
+  const hopWave=silky?Math.pow(max(0,sin(phase*0.85)),2.2):((u%1.06)<.32?Math.pow(max(0,sin((u%1.06)*9.8)),2):0);
+  let x=0,y=0,r=0,s=1,h=1,ry=0,a=1;
+
   if(m<0){
-    const pop=1-exp(-10*u)*cos(19*u);
-    s=h=1+(pop-1)*min(1.3,amp);
-    if(style){y=(.16*sin(7*u)+.6*exp(-13*u))*amp;r=6*sin(6*u)*amp;s*=1+.06*sin(6*u)*amp;h*=1-.075*sin(6*u)*amp}
-    else{y=(-.26*jump+.05*sin(6*u))*amp;r=([5,0,-5][j%3]+4*sin(7*u))*amp;s*=1-.045*jump*amp;h*=1+.11*jump*amp}
+    const pop=u<1.2?(1-exp(-(silky?7.5:11)*u)*cos((silky?12:19)*u)):1;
+    s=h=1+(pop-1)*min(1.25,amp);
+    if(style){
+      // 02 Jelly Pop — continuous silky wave
+      y=(.14*sin(phase)+.45*exp(-9*u))*amp;
+      r=(silky?4.5:6)*sin(phase*0.85)*amp;
+      s*=1+(silky?.045:.06)*sin(phase)*amp;
+      h*=1-(silky?.055:.075)*sin(phase)*amp;
+    }else{
+      // 01 Sticker Bounce — smooth continuous wave-hop
+      y=(-.22*hopWave+.05*sin(phase))*amp;
+      r=([3.5,0,-3.5][j%3]+(silky?3.2:4.2)*sin(phase*0.9))*amp;
+      s*=1-.04*hopWave*amp;
+      h*=1+.09*hopWave*amp;
+    }
   }
-  if(m===0)y=-.38*jump*amp;
-  if(m===1)r=11*sin(phase)*amp;
-  if(m===2){s=1+.13*sin(phase)*amp;h=1-.2*sin(phase)*amp}
-  if(m===3){const q=(time%1.8)-j*.25;a=min(1,max(0,q*6));y=.54*(1-a)*amp}
-  if(m===4){const elPop=1-exp(-5*(time%1.6))*cos(15*(time%1.6));s=h=1+(elPop-1)*amp}
-  if(m===5)y=.24*sin(phase)*amp;
-  if(m===7)x=.11*sin(time*67)*max(0,sin(time*5))*amp;
-  if(m===8)ry=360*min(1,(u%1.6)*1.5)*min(1.5,amp);
-  if(m===9){a=min(1,(u%1.6)*2.3);y=(1-a)**2*amp}
-  if(m===10)s=h=1+.135*sin(time*6)*amp;
-  if(m===11){let q=u%1.6;y=(q<.32?-1.1*(1-(q/.32)**2):-.33*Math.abs(sin((q-.32)*14))*exp(-5*(q-.32)))*amp;a=min(1,q*6)}
-  el.style.transform='perspective(450px) translate('+x+'em,'+y+'em) rotate('+r+'deg) rotateY('+ry+'deg) scale('+s+','+h+')';el.style.opacity=a;
-  if(m===6||m<0){el.style.setProperty('--shine',1);el.style.setProperty('--gloss',(185-((time+1.3)%2)*185+j*49)+'%')}
+  if(m===0)y=-.34*hopWave*amp;
+  if(m===1)r=(silky?9:11)*sin(phase)*amp;
+  if(m===2){s=1+.11*sin(phase)*amp;h=1-.16*sin(phase)*amp}
+  if(m===3){const q=(time%2.2)-j*.22;a=min(1,max(0,q*5));y=.45*(1-a)*amp}
+  if(m===4){const q=time%2.0,elPop=1-exp(-5.5*q)*cos(13*q);s=h=1+(elPop-1)*amp}
+  if(m===5)y=.20*sin(phase)*amp;
+  if(m===7)x=.09*sin(time*48)*max(0,sin(time*3.2))*amp;
+  if(m===8){const q=min(1,(u%2.0)*1.2);ry=360*(0.5-0.5*cos(PI*q))*min(1.3,amp)}
+  if(m===9){const q=min(1,(u%2.0)*1.8);a=q;y=(1-q)*(1-q)*amp}
+  if(m===10)s=h=1+.11*sin(time*4.5)*amp;
+  if(m===11){const q=u%2.0;y=(q<.36?-1.0*(1-(q/.36)**2):-.28*Math.abs(sin((q-.36)*11))*exp(-4.5*(q-.36)))*amp;a=min(1,q*5)}
+
+  el.style.transform='translate3d('+x.toFixed(3)+'em,'+y.toFixed(3)+'em,0) rotate('+r.toFixed(2)+'deg)'+(ry?' perspective(450px) rotateY('+ry.toFixed(1)+'deg)':'')+' scale('+s.toFixed(3)+','+h.toFixed(3)+')';
+  el.style.opacity=a.toFixed(3);
+  if(sm!=='lite'&&(m===6||m<0)){
+    el.style.setProperty('--shine',1);
+    el.style.setProperty('--gloss',((185-((time+1.2)%2.4)*155+j*45)).toFixed(1)+'%');
+  }else{
+    el.style.setProperty('--shine',0);
+  }
 }
-function paint(){partGroups.forEach(parts=>parts.forEach((e,j)=>pose(e,mode,j,clock,motionAmp)));cards.forEach((c,i)=>c.n.forEach((e,j)=>pose(e,i,j,clock,1)))}
-function tick(now){if(playing){clock+=Math.min(70,now-last)*.001*Number($('speed').value);paint()}last=now;requestAnimationFrame(tick)}
-clock=1.15;renderInputs();update();window.onresize=fit;document.fonts.ready.then(fit);requestAnimationFrame(tick)
+
+function paint(){
+  partGroups.forEach(parts=>parts.forEach((e,j)=>pose(e,mode,j,clock,smoothAmp,smoothMode)));
+  if(gridVisible&&smoothMode!=='lite'){
+    cards.forEach((c,i)=>c.n.forEach((e,j)=>pose(e,i,j,clock,1,'silky')));
+  }
+}
+function tick(now){
+  const dt=Math.min(34,now-last)*.001;
+  last=now;
+  // Smoothly lerp amplitude changes so dragging slider never jerks!
+  smoothAmp+=(motionAmp-smoothAmp)*Math.min(1,dt*14);
+  if(playing){
+    clock+=dt*Number($('speed').value);
+    paint();
+  }
+  requestAnimationFrame(tick);
+}
+clock=0.8;renderInputs();update();window.onresize=fit;document.fonts.ready.then(fit);requestAnimationFrame(tick)
 </script></html>
