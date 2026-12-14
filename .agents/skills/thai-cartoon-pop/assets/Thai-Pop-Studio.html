@@ -5,7 +5,7 @@
 <main><header><b><i>POP</i> STUDIO</b><nav><a href="#lab">ทดลอง</a><a href="#catalog">12 ลูกเล่น</a><a href="#real">คลิปจริง</a></nav></header>
 <article id="lab"><div class="tag">KINETIC TYPOGRAPHY</div><h1>ตัวหนังสือดุ๊กดิ๊ก</h1><p>ลองพิมพ์คำไทย แล้วเทียบจังหวะเด้ง สี และความเร็วของแต่ละท่า</p></article>
 <section class="lab"><div class="panel left"><div class="stage pos-both" id="stage"><small id="now"></small><div class="slot-wrap" id="wrap-top"><div class="words" id="words-top"></div></div><div class="slot-wrap" id="wrap-bottom"><div class="words" id="words-bottom"></div></div><em id="status"></em></div>
-<div class="tools"><button class="dark" id="play">Ⅱ หยุด</button><button id="again">↻ เล่นใหม่</button><select id="speed" aria-label="ความเร็ว"><option value=".5">0.5×</option><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select><button id="copy">คัดลอกคำสั่ง</button></div>
+<div class="tools"><button class="dark" id="play">Ⅱ หยุด</button><button id="again">↻ เล่นใหม่</button><select id="speed" aria-label="ความเร็ว"><option value=".5">0.5×</option><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select><button class="dark" id="copy-preset">คัดลอกสไตล์ (ทั้งคลิป)</button><button id="copy">คัดลอกพร้อมคำนี้</button></div>
 <div class="desc"><strong id="name"></strong><p id="note"></p><textarea hidden id="cmd" style="width:100%;height:100px"></textarea></div></div>
 <div class="panel controls"><h2>ปรับตัวอย่าง</h2><label>จำนวนช่องคำพูด (ไล่สีอัตโนมัติ)</label><div class="slot-bar" id="slot-bar"></div><div class="fields-grid" id="fields"></div>
 <label>ตำแหน่งแสดงข้อความ</label><div class="line" id="pos-bar"><button data-pos="top">บน (Top)</button><button data-pos="bottom">ล่าง (Bottom)</button><button data-pos="both" aria-pressed="true">บน + ล่าง</button></div>
@@ -13,7 +13,7 @@
 <label>ระดับการขยับ (มาก–น้อย)</label><div class="amp-row"><input type="range" id="amp" min="0" max="200" step="10" value="100" aria-label="ความแรงการขยับ"><span class="amp-badge" id="amp-val">100%</span></div><div class="slot-bar" id="amp-presets"><button data-a="0">นิ่ง</button><button data-a="50">เบา</button><button data-a="100" aria-pressed="true">ปกติ</button><button data-a="150">แรง</button><button data-a="200">จัดเต็ม</button></div>
 <label>ความลื่นไหลของแอนิเมชัน</label><div class="line" id="smooth-bar"><button data-sm="silky" aria-pressed="true">นุ่มลื่น (Silky)</button><button data-sm="snappy">เด้งคม (Snappy)</button><button data-sm="lite">ลื่นสุด 60fps (Lite)</button></div>
 <label>สไตล์หลัก</label><div class="line"><button id="one">01 Sticker Bounce</button><button id="two">02 Jelly Pop</button></div>
-<label>โหมดธีมสี</label><div class="line" id="cmode-bar"><button data-cm="gradient" aria-pressed="true">ไล่สีตามคำ</button><button data-cm="cycle">สลับสีธีม</button><button data-cm="accent">เน้นคำท้าย</button></div>
+<label>โหมดธีมสี</label><div class="line" id="cmode-bar"><button data-cm="cluster" aria-pressed="true">ไล่สี 6 ขั้น (อักษร)</button><button data-cm="gradient">ไล่สีตามคำ</button><button data-cm="cycle">สลับสีธีม</button><button data-cm="accent">เน้นคำท้าย</button></div>
 <label>ธีมสี (12 ธีม)</label><div id="colors" class="palette"></div><p></p><small>เลือกจำนวนช่องคำ ตำแหน่ง บน/ล่าง และโหมดไล่สี แล้วกด "คัดลอกคำสั่ง" ส่งให้ AI ได้เลย</small></div></section>
 <article id="catalog"><div class="tag">MOTION LIBRARY</div><h2>ลูกเล่นขยับ 12 แบบ</h2><p>จำนวนท่าไม่มีตายตัว หน้านี้แยก 7 เทคนิคที่ใช้ในสกิล และเพิ่มอีก 5 ท่าสำหรับลองไอเดีย</p></article>
 <div class="grid" id="grid"></div>
@@ -36,29 +36,40 @@
   "Peach":   ["FF9E7D FFF3D6 FF6E91 4A1724 E04F6D", "FFC5AE FFF5E0 FFA8BE 802E40 F07A96"]
 };
 const $=id=>document.getElementById(id), names=Object.keys(palettes);
-const defaultWords=['สวัสดี','เก็บ','สาย','4แบบ','สุดคุ้ม','เลย'];
+const defaultWords=['คุ้ม','มาก!','สาย','4แบบ','มอก.','แท้'];
 let wordValues=['ร่อง','เก็บ','สาย','4แบบ','สุดคุ้ม','เลย'];
-let slotCount=3, posMode='both', colorMode='gradient', motionAmp=1.0, smoothAmp=1.0, fontName='Noto Sans Thai', fontWeight='900', smoothMode='silky';
+let slotCount=3, posMode='both', colorMode='cluster', motionAmp=1.0, smoothAmp=1.0, fontName='Noto Sans Thai', fontWeight='900', smoothMode='silky';
 let gridVisible=false;
 const moves=[
-['Bounce','กระโดดขึ้นลง','ยกคำขึ้นแล้วตกกลับที่เดิม เหมาะกับคำที่อยากให้สะดุดตา'],
-['Wiggle','โยกซ้ายขวา','แต่ละคำหมุนรอบฐานของตัวเอง เหมือนสติกเกอร์กำลังโยก'],
-['Squash & Stretch','ยืดแล้วบีบ','ขยายความสูงพร้อมลดความกว้าง แล้วสลับแกนให้ดูนุ่มเหมือนเยลลี่'],
-['Stagger','ไล่ทีละคำ','ใช้ท่าเดียวกัน แต่ให้แต่ละคำเริ่มช้ากว่าคำก่อนหน้าเล็กน้อย'],
-['Elastic','เด้งเกินแล้วคืนตัว','ขยายเกินขนาดจริงแล้วหดกลับ คล้ายแรงสปริงที่ค่อย ๆ หยุด'],
-['Wave','ลอยเป็นคลื่น','ขึ้นลงต่อเนื่องคนละจังหวะ ทำให้ทั้งวลีดูเหมือนคลื่น'],
-['Shine Sweep','แสงกวาดผ่าน','เลื่อนแถบแสงผ่านผิวตัวอักษร เหมาะกับการเน้นตัวเลข'],
-['Shake','สั่นเร็ว','ขยับซ้ายขวาสั้น ๆ แล้วพัก เหมาะกับคำเตือนหรือจุดหักมุม'],
-['Flip','พลิกตัว','หมุนรอบแกนตั้งแล้วหันหน้าเข้าหาผู้ชม'],
-['Slide Up','เลื่อนขึ้น','เลื่อนขึ้นจากด้านล่างพร้อมเพิ่มความชัดทีละคำ'],
-['Pulse','พองเป็นจังหวะ','ขยายพร้อมกันแล้วคืนขนาดเดิม เหมาะกับวลีสั้น ๆ'],
-['Drop','หล่นจากด้านบน','หล่นลงมาตามแรงโน้มถ่วงจำลองแล้วกระดอนก่อนหยุด']];
+['Bounce','กระโดดขึ้นลง','ยกคำขึ้นแล้วตกกลับที่เดิม เหมาะกับคำที่อยากให้สะดุดตา','bounce'],
+['Wiggle','โยกซ้ายขวา','แต่ละคำหมุนรอบฐานของตัวเอง เหมือนสติกเกอร์กำลังโยก','wiggle'],
+['Squash & Stretch','ยืดแล้วบีบ','ขยายความสูงพร้อมลดความกว้าง แล้วสลับแกนให้ดูนุ่มเหมือนเยลลี่','squash'],
+['Stagger','ไล่ทีละคำ','ใช้ท่าเดียวกัน แต่ให้แต่ละคำเริ่มช้ากว่าคำก่อนหน้าเล็กน้อย','stagger'],
+['Elastic','เด้งเกินแล้วคืนตัว','ขยายเกินขนาดจริงแล้วหดกลับ คล้ายแรงสปริงที่ค่อย ๆ หยุด','elastic'],
+['Wave','ลอยเป็นคลื่น','ขึ้นลงต่อเนื่องคนละจังหวะ ทำให้ทั้งวลีดูเหมือนคลื่น','wave'],
+['Shine Sweep','แสงกวาดผ่าน','เลื่อนแถบแสงผ่านผิวตัวอักษร เหมาะกับการเน้นตัวเลข','shine'],
+['Shake','สั่นเร็ว','ขยับซ้ายขวาสั้น ๆ แล้วพัก เหมาะกับคำเตือนหรือจุดหักมุม','shake'],
+['Flip','พลิกตัว','หมุนรอบแกนตั้งแล้วหันหน้าเข้าหาผู้ชม','flip'],
+['Slide Up','เลื่อนขึ้น','เลื่อนขึ้นจากด้านล่างพร้อมเพิ่มความชัดทีละคำ','slideup'],
+['Pulse','พองเป็นจังหวะ','ขยายพร้อมกันแล้วคืนขนาดเดิม เหมาะกับวลีสั้น ๆ','pulse'],
+['Drop','หล่นจากด้านบน','หล่นลงมาตามแรงโน้มถ่วงจำลองแล้วกระดอนก่อนหยุด','drop']];
 let style=0,theme=0,mode=-1,clock=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=performance.now(),cards=[],partGroups=[];
 const titles=['Sticker Bounce','Jelly Pop'];
 const posLabels={top:'บน (Top)',bottom:'ล่าง (Bottom)',both:'บน + ล่าง (2 ตำแหน่ง)'};
-const cmLabels={gradient:'ไล่สีตามคำ',cycle:'สลับสีธีม',accent:'เน้นคำท้าย'};
+const cmLabels={cluster:'ไล่สี 6 ขั้น (ตามกลุ่มอักษร)',gradient:'ไล่สีตามคำ',cycle:'สลับสีธีม',accent:'เน้นคำท้าย'};
 const smLabels={silky:'นุ่มลื่น (Silky)',snappy:'เด้งคม (Snappy)',lite:'ลื่นสุด 60fps (Lite)'};
 function ampLabel(pct){if(pct===0)return'นิ่ง';if(pct<=60)return'เบา';if(pct<=120)return'ปกติ';if(pct<=160)return'แรง';return'จัดเต็ม'}
+
+const seg=('Intl' in window && Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'grapheme'}):null;
+function thaiClusters(word){
+  if(seg) return [...seg.segment(word)].map(s=>s.segment);
+  const out=[];
+  for(const ch of word){
+    if(out.length && /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(ch)) out[out.length-1]+=ch;
+    else out.push(ch);
+  }
+  return out.length?out:[word];
+}
 
 function mixHex(a,b,t){
   const c=i=>Math.round(parseInt(a.slice(i,i+2),16)+(parseInt(b.slice(i,i+2),16)-parseInt(a.slice(i,i+2),16))*t);
@@ -75,7 +86,33 @@ function getWordColors(p3, n, cm){
     return u<=0.5?mixHex(p3[0],p3[1],u*2):mixHex(p3[1],p3[2],(u-0.5)*2);
   });
 }
-function spans(el,arr){el.replaceChildren();return arr.map(t=>{const x=document.createElement('span');x.textContent=t;x.dataset.t=t;x.className='word';el.append(x);return x})}
+function spans(el,arr,p3,cm){
+  el.replaceChildren();
+  const isCluster=(cm==='cluster');
+  const wordColors=getWordColors(p3, Math.max(arr.length,1), isCluster?'gradient':cm);
+  const clusterLists=arr.map(thaiClusters);
+  const totalClusters=clusterLists.reduce((a,c)=>a+c.length,0);
+  const clusterColors=getWordColors(p3, Math.max(totalClusters,1), 'gradient');
+  let cIdx=0;
+  return arr.map((t,wi)=>{
+    const x=document.createElement('span');
+    x.className='word';
+    x.dataset.t=t;
+    if(isCluster && totalClusters>1){
+      clusterLists[wi].forEach(ch=>{
+        const chSpan=document.createElement('span');
+        chSpan.textContent=ch;
+        chSpan.style.color='#'+clusterColors[cIdx++];
+        x.append(chSpan);
+      });
+    }else{
+      x.textContent=t;
+      x.style.color='#'+wordColors[wi%wordColors.length];
+    }
+    el.append(x);
+    return x;
+  });
+}
 
 [1,2,3,4,5,6].forEach(n=>{
   const b=document.createElement('button');
@@ -117,9 +154,8 @@ $('amp').oninput=e=>setAmpPct(Number(e.target.value));
 $('font-pick').onchange=e=>{fontName=e.target.value;update()};
 $('font-weight').onchange=e=>{fontWeight=e.target.value;update()};
 
-moves.forEach(([en,th],i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<div class="mini"></div><strong>'+String(i+1).padStart(2,'0')+' · '+en+'</strong><small>'+th+' · '+(i<7?'ในสกิล':'ทดลองบนเว็บ')+'</small>';$('grid').append(b);cards.push({b,n:spans(b.firstChild,['ดุ๊ก','ดิ๊ก'])});b.onclick=()=>{mode=i;reset();$('lab').scrollIntoView({block:'start'})}});
+moves.forEach(([en,th],i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<div class="mini"></div><strong>'+String(i+1).padStart(2,'0')+' · '+en+'</strong><small>'+th+' · ในสกิล</small>';$('grid').append(b);cards.push({b,n:spans(b.firstChild,['ดุ๊ก','ดิ๊ก'],['5030AD','5030AD','5030AD'],'cycle')});b.onclick=()=>{mode=i;reset();$('lab').scrollIntoView({block:'start'})}});
 
-// Only animate the 12 catalog cards when scrolled into view (massive 60fps boost!)
 if('IntersectionObserver' in window){
   new IntersectionObserver(es=>{gridVisible=es[0].isIntersecting},{threshold:0.05}).observe($('grid'));
 }else{gridVisible=true}
@@ -139,15 +175,14 @@ function getActiveWords(){
 function update(){
   const nm=names[theme], p=palettes[nm][style].split(' ');
   const activeWords=getActiveWords();
-  const count=Math.max(activeWords.length,1);
-  const wColors=getWordColors(p.slice(0,3), count, colorMode);
+  const dotCount=colorMode==='cluster'?6:slotCount;
 
   $('colors').replaceChildren();
   names.forEach((name,i)=>{
     const b=document.createElement('button');
     b.setAttribute('aria-pressed',theme===i);
     const tp=palettes[name][style].split(' ').slice(0,3);
-    const dots=getWordColors(tp, slotCount, colorMode);
+    const dots=getWordColors(tp, dotCount, colorMode==='cluster'?'gradient':colorMode);
     b.innerHTML='<span class="swatch">'+dots.map(c=>'<i class="dot" style="background:#'+c+'"></i>').join('')+'</span>T'+i+' '+name;
     b.onclick=()=>{theme=i;update()};
     $('colors').append(b);
@@ -171,8 +206,7 @@ function update(){
     if(el.parentElement.hidden){el.replaceChildren();return}
     el.style.fontFamily=fontStack;
     el.style.fontWeight=fontWeight;
-    const list=spans(el, activeWords);
-    list.forEach((x,i)=>x.style.color='#'+wColors[i%wColors.length]);
+    const list=spans(el, activeWords, p.slice(0,3), colorMode);
     el.style.setProperty('--edge','#'+p[3]);
     el.style.setProperty('--shadow','#'+p[4]);
     partGroups.push(list);
@@ -181,12 +215,13 @@ function update(){
 
   const pct=Math.round(motionAmp*100);
   $('now').textContent='0'+(style+1)+' / '+titles[style]+'  •  T'+theme+' '+nm+'  •  '+fontName+' ('+fontWeight+')  •  '+pct+'% '+smLabels[smoothMode];
-  $('status').textContent=(mode<0?'FULL STYLE':mode<7?'SINGLE EFFECT':'WEB DEMO')+' · '+slotCount+' ช่อง · '+posLabels[posMode];
+  $('status').textContent=(mode<0?'FULL STYLE':'EFFECT: '+moves[mode][0])+' · '+cmLabels[colorMode]+' · '+posLabels[posMode];
   $('name').textContent=mode<0?titles[style]:moves[mode][0]+' · '+moves[mode][1];
   $('note').textContent=mode<0?(style?'ยืดหดและลอยเป็นคลื่นต่อเนื่อง ลื่นเนียน 60fps':'เด้งขึ้นทีละคำแล้วกระโดดและโยกต่อเนื่อง ลื่นเนียนไม่สะดุด'):moves[mode][2];
   $('play').textContent=playing?'Ⅱ หยุด':'▶ เล่น';
   $('cmd').hidden=true;
-  $('copy').textContent='คัดลอกคำสั่ง';
+  $('copy-preset').textContent='คัดลอกสไตล์ (ทั้งคลิป)';
+  $('copy').textContent='คัดลอกพร้อมคำนี้';
   paint();
 }
 function reset(){clock=0;playing=true;update()}
@@ -194,10 +229,37 @@ $('one').onclick=()=>{mode=-1;style=0;reset()};
 $('two').onclick=()=>{mode=-1;style=1;reset()};
 $('again').onclick=reset;
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ หยุด':'▶ เล่น'};
-$('copy').onclick=async()=>{
+
+function buildFlags(){
+  const eff=mode<0?'full':moves[mode][3];
+  const posFlag=posMode==='both'?'bottom':posMode;
+  const smFlag=smoothMode==='snappy'?'snappy':'silky';
+  return '--style '+(style+1)+' --theme T'+theme+' --font "'+fontName+'" --weight '+fontWeight+' --color-mode '+colorMode+' --amp '+motionAmp.toFixed(2)+' --smooth '+smFlag+' --pos '+posFlag+' --effect '+eff;
+}
+
+async function copyText(s, btn){
+  try{await navigator.clipboard.writeText(s);const old=btn.textContent;btn.textContent='คัดลอกแล้ว ✓';setTimeout(()=>btn.textContent=old,1800)}
+  catch(e){$('cmd').value=s;$('cmd').hidden=false;$('cmd').select()}
+}
+
+$('copy-preset').onclick=()=>{
+  const pct=Math.round(motionAmp*100);
+  const s='ใช้สไตล์ $thai-cartoon-pop กับคลิปนี้ (แบ่งคำตามจังหวะคำพูดจริง 1-6 คำ ไม่ต้องล็อก 3 ช่อง): '
+    +'แบบ 0'+(style+1)+' '+titles[style]+' | ฟอนต์ '+fontName+' ('+fontWeight+') | ธีม T'+theme+' '+names[theme]
+    +' | โหมดสี '+cmLabels[colorMode]+' | แรงขยับ '+pct+'% ('+ampLabel(pct)+') | ความลื่น '+smLabels[smoothMode]
+    +' | ตำแหน่ง '+posLabels[posMode]+(mode<0?'':' | เน้นท่า '+moves[mode][0])
+    +' | poptext flags: '+buildFlags();
+  copyText(s, $('copy-preset'));
+};
+
+$('copy').onclick=()=>{
   const arr=getActiveWords(), pct=Math.round(motionAmp*100);
-  let s='ใช้ $thai-cartoon-pop แบบ 0'+(style+1)+' '+titles[style]+' ฟอนต์ '+fontName+' (น้ำหนัก '+fontWeight+') ธีม T'+theme+' '+names[theme]+' โหมดสี '+cmLabels[colorMode]+' แรงขยับ '+pct+'% ('+ampLabel(pct)+') ความลื่น '+smLabels[smoothMode]+' ตำแหน่ง '+posLabels[posMode]+' แบ่งคำ '+arr.length+' ช่องตามนี้ '+JSON.stringify(arr)+' ให้คำไทยชิดกัน'+(mode<0?' และขยับต่อเนื่องนุ่มลื่น':' ทดลองทำพรีวิวเน้น '+moves[mode][0]+' ('+moves[mode][1]+')'+(mode>6?' ซึ่งเป็นท่าตัวอย่างเพิ่มเติมใน HTML':''));
-  try{await navigator.clipboard.writeText(s);$('copy').textContent='คัดลอกแล้ว ✓'}catch(e){$('cmd').value=s;$('cmd').hidden=false;$('cmd').select()}
+  const s='ใช้ $thai-cartoon-pop ทำพรีวิวข้อความนี้ '+JSON.stringify(arr)+' (คำไทยชิดกัน): '
+    +'แบบ 0'+(style+1)+' '+titles[style]+' | ฟอนต์ '+fontName+' ('+fontWeight+') | ธีม T'+theme+' '+names[theme]
+    +' | โหมดสี '+cmLabels[colorMode]+' | แรงขยับ '+pct+'% | ความลื่น '+smLabels[smoothMode]
+    +' | ตำแหน่ง '+posLabels[posMode]+(mode<0?'':' | เน้นท่า '+moves[mode][0])
+    +' | poptext flags: '+buildFlags();
+  copyText(s, $('copy'));
 };
 
 function pose(el,m,j,time,amp=1,sm='silky'){
@@ -209,12 +271,9 @@ function pose(el,m,j,time,amp=1,sm='silky'){
   }
   const stagger=style?.14:.12;
   const u=max(0,time-j*stagger);
-  // Silky uses smooth continuous sine/cos curves (zero periodic reset snaps!)
-  // Snappy uses crisp energetic bounce envelope
   const silky=(sm!=='snappy');
   const freq=silky?4.4:6.2;
   const phase=u*freq;
-  // Continuous smooth hop wave (no hard modulo snap!)
   const hopWave=silky?Math.pow(max(0,sin(phase*0.85)),2.2):((u%1.06)<.32?Math.pow(max(0,sin((u%1.06)*9.8)),2):0);
   let x=0,y=0,r=0,s=1,h=1,ry=0,a=1;
 
@@ -222,13 +281,11 @@ function pose(el,m,j,time,amp=1,sm='silky'){
     const pop=u<1.2?(1-exp(-(silky?7.5:11)*u)*cos((silky?12:19)*u)):1;
     s=h=1+(pop-1)*min(1.25,amp);
     if(style){
-      // 02 Jelly Pop — continuous silky wave
       y=(.14*sin(phase)+.45*exp(-9*u))*amp;
       r=(silky?4.5:6)*sin(phase*0.85)*amp;
       s*=1+(silky?.045:.06)*sin(phase)*amp;
       h*=1-(silky?.055:.075)*sin(phase)*amp;
     }else{
-      // 01 Sticker Bounce — smooth continuous wave-hop
       y=(-.22*hopWave+.05*sin(phase))*amp;
       r=([3.5,0,-3.5][j%3]+(silky?3.2:4.2)*sin(phase*0.9))*amp;
       s*=1-.04*hopWave*amp;
@@ -266,7 +323,6 @@ function paint(){
 function tick(now){
   const dt=Math.min(34,now-last)*.001;
   last=now;
-  // Smoothly lerp amplitude changes so dragging slider never jerks!
   smoothAmp+=(motionAmp-smoothAmp)*Math.min(1,dt*14);
   if(playing){
     clock+=dt*Number($('speed').value);

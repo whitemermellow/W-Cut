@@ -58,14 +58,15 @@ description: Create Thai Cartoon Pop sticker captions for TikTok product clips, 
 
 - ตรวจภาพและฟังเสียงก่อนวางคำ ใช้เฉพาะข้อมูลเสริมที่ยืนยันได้ หลีกเลี่ยงการทวนเสียงพากย์เว้นแต่ผู้ใช้ขอซับถอดคำ คงเสียงเดิมและต้นฉบับไว้
 - ถ้าขอเปรียบเทียบ ให้ใช้เฟรมและข้อความเดียวกัน แยกไฟล์ตามแบบ ถ้าขอภาพนิ่งส่งเฉพาะ PNG ใช้ชื่อไฟล์ใหม่เสมอ ไม่ส่งคลิปเต็มถ้าขอแค่ตัวอย่าง
-- ตัวอย่าง PowerShell สำหรับคลิปแนวตั้ง 9:16 ที่มีเสียง AAC เปลี่ยนเส้นทางและข้อความตามงานจริง
+- ตัวอย่าง PowerShell สำหรับคลิปแนวตั้ง 9:16 ที่มีเสียง AAC (รองรับพารามิเตอร์ 1:1 จาก `Thai-Pop-Studio.html`: `--font`, `--weight`, `--theme T0–T11`, `--color-mode cluster|gradient|cycle|accent`, `--amp 0.0–2.0`, `--smooth silky|snappy`, `--pos top|bottom|center`, `--effect full|wave|shine|...`):
 
 ~~~powershell
 $env:PYTHONUTF8="1"
-$tool="$HOME/.codex/skills/thai-cartoon-pop/scripts/poptext.py"
-python $tool input.mp4 preview.png --at 1.24 --style 1 --theme T2 --lead "ด้านหลังมี" --words "ร่อง" "เก็บ" "สาย"
-python $tool input.mp4 result.mp4 --start 0 --end 2.8 --style 2 --theme T4 --lead "ด้านหลังมี" --words "ร่อง" "เก็บ" "สาย"
+$tool="E:\tiktok\.agents\skills\thai-cartoon-pop\scripts\poptext.py"
+python $tool input.mp4 result.mp4 --start 0 --end 2.8 --style 2 --theme T5 --font "Playpen Sans Thai" --weight 900 --color-mode cluster --amp 0.3 --smooth silky --pos bottom --effect wave --lead "ข้อมูลเสริม" --words "คุ้ม" "มาก!"
 ~~~
+
+- **โหมด `cluster` (ค่าเริ่มต้น):** ไล่สี 6 ขั้นเนียนๆ ตามกลุ่มพยัญชนะ+สระไทยโดยไม่ฉีกสระออกจากพยัญชนะ ทำให้แม้คำพูดจะสั้นเพียง 1–2 คำก็ได้สีไล่เฉดสวยงามครบ 6 ขั้นเท่ากันทุกท่อน โดย AI แบ่ง `--words` ตามจังหวะคำพูดจริง (1–6 คำ) ไม่ต้องบังคับล็อก 3 ช่อง
 
 --at เลือกเฟรมภาพนิ่งที่แสดงคำครบ --start และ --end กำหนดเวลาขึ้นข้อความเป็นวินาทีในวิดีโอ ไม่ตัดความยาว ใช้ 1–5 กลุ่มคำสั้น สำหรับหลายช่วงใช้ compose แยกแต่ละช่วง รวมบรรทัด Dialogue ต่อท้ายส่วนหัว ASS ชุดเดียวแล้วเรียก render หนเดียว หากต้องการตัดช่วงให้เตรียมคลิปสั้นก่อน
 
