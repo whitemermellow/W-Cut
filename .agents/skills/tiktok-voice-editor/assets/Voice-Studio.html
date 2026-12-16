@@ -50,6 +50,12 @@ canvas#wave{width:100%;height:104px;border-radius:12px;background:#151326;displa
 .preset-tabs button{padding:9px 5px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
 .preset-tabs button small{font-size:10.5px;opacity:.75;font-weight:500}
 .saved-bar{padding:12px 20px;background:#fff8f0;border-top:1px solid #f0e3d1}
+.ai-bar{padding:11px 20px;background:linear-gradient(90deg,#eef4ff,#f5f0ff);border-top:1px solid #dce5ff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ai-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e6e8f0;color:#4a4d63}
+.ai-badge.on{background:#d8f8e5;color:#0e6b3a}
+.ai-btn{background:#1b6ef3;color:#fff;border-color:#1b6ef3;font-size:13px;padding:7px 14px}
+.ai-btn:hover:not(:disabled){background:#1259cc;border-color:#1259cc}
 .saved-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .saved-head label{font-size:13px;font-weight:700;color:#b84c00;margin:0}
 .save-form{display:flex;gap:6px;align-items:center}
@@ -131,6 +137,16 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
           <span>🟧 เป้าหมายเสียงพากย์: จุดสีส้ม (-6 ถึง -2 dB)</span>
           <span>แดง 0 dB</span>
         </div>
+      </div>
+    </div>
+
+    <div class="ai-bar">
+      <div class="ai-left">
+        <span class="ai-badge" id="ai-status">⏳ กำลังโหลด AI ตัดลม (WASM)...</span>
+      </div>
+      <div class="ai-left">
+        <button class="ai-btn" id="ai-preview-btn" disabled>🤖 พรีวิว AI ตัดลมสด (ไม่ต้องรัน .bat)</button>
+        <button id="ai-revert-btn" hidden>↩ คืนเสียงก่อน AI</button>
       </div>
     </div>
 
@@ -264,6 +280,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
 <footer>W-Cut Voice Studio • เปิดใช้งานได้ทันทีจากไฟล์ HTML ไม่ต้องรัน .bat · คู่กับ Thai-Pop-Studio.html</footer>
 </main>
 
+<script src="assets/rnnoise-sync.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const LS_SAVED='wcut_voice_saved_presets_v1';
@@ -306,8 +323,73 @@ let state={
   aiDenoise:true, aiAtten:100, cutSilence:true
 };
 
-let actx=null, audioBuffer=null, sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
+let actx=null, audioBuffer=null, origAudioBuffer=null, aiCleaned=false, rnnMod=null;
+let sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
 let nodes={}, analyser=null, rafId=null;
+
+async function initWasmAi(){
+  const badge=$('ai-status');
+  try{
+    if(typeof window.createRNNWasmModuleSync!=='function') throw new Error('missing rnnoise-sync.js');
+    const mod=window.createRNNWasmModuleSync();
+    await mod.ready;
+    rnnMod=mod;
+    badge.className='ai-badge on';
+    badge.textContent='🟢 AI ตัดลมในเบราว์เซอร์ (WASM) พร้อมใช้งาน';
+  }catch(e){
+    badge.className='ai-badge';
+    badge.textContent='⚪ โหลด WASM ไม่สำเร็จ (ยังใช้ EQ & Process ได้)';
+  }
+  updateAiButtons();
+}
+
+function updateAiButtons(){
+  $('ai-preview-btn').disabled=!(rnnMod && origAudioBuffer);
+  $('ai-revert-btn').hidden=!aiCleaned;
+}
+
+async function runWasmDenoise(srcBuf, attenDb){
+  const SR=48000, FRAME=480;
+  const nCh=srcBuf.numberOfChannels;
+  const targetLen=Math.ceil(srcBuf.duration*SR);
+  // Resample to 48kHz required by neural denoiser
+  const off=new OfflineAudioContext(nCh,targetLen,SR);
+  const s=off.createBufferSource(); s.buffer=srcBuf; s.connect(off.destination); s.start(0);
+  const resampled=await off.startRendering();
+
+  const outBuf=actx.createBuffer(nCh,resampled.length,SR);
+  const wet=(attenDb<=20)?0.65:(attenDb<=40)?0.85:1.0;
+  const dry=1.0-wet;
+
+  const ptr=rnnMod._malloc(FRAME*4);
+  const heapIdx=ptr>>2;
+  try{
+    for(let ch=0;ch<nCh;ch++){
+      const st=rnnMod._rnnoise_create();
+      const inp=resampled.getChannelData(ch);
+      const out=outBuf.getChannelData(ch);
+      const total=inp.length;
+      try{
+        for(let offIdx=0;offIdx<total;offIdx+=FRAME){
+          const chunk=Math.min(FRAME,total-offIdx);
+          for(let i=0;i<FRAME;i++){
+            rnnMod.HEAPF32[heapIdx+i]=(i<chunk)?(inp[offIdx+i]*32768.0):0.0;
+          }
+          rnnMod._rnnoise_process_frame(st,ptr,ptr);
+          for(let i=0;i<chunk;i++){
+            const clean=rnnMod.HEAPF32[heapIdx+i]/32768.0;
+            out[offIdx+i]=clean*wet + inp[offIdx+i]*dry;
+          }
+        }
+      }finally{
+        rnnMod._rnnoise_destroy(st);
+      }
+    }
+  }finally{
+    rnnMod._free(ptr);
+  }
+  return outBuf;
+}
 
 function loadPaths(){
   try{
@@ -570,12 +652,52 @@ async function loadFile(file){
   if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
   const arr=await file.arrayBuffer();
   audioBuffer=await actx.decodeAudioData(arr);
+  origAudioBuffer=audioBuffer;
+  aiCleaned=false;
   offsetSec=0;
   $('play').disabled=false; $('ab-btn').disabled=false; $('export-wav').disabled=false;
   $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
   drawWaveform(0);
+  updateAiButtons();
   syncUI();
 }
+
+$('ai-preview-btn').onclick=async()=>{
+  if(!rnnMod||!origAudioBuffer)return;
+  stopAudio();
+  const btn=$('ai-preview-btn');
+  const old=btn.textContent;
+  btn.disabled=true; btn.textContent='⏳ AI กำลังตัดเสียงลม...';
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const t0=performance.now();
+    audioBuffer=await runWasmDenoise(origAudioBuffer, state.aiAtten);
+    const sec=((performance.now()-t0)/1000).toFixed(2);
+    aiCleaned=true;
+    offsetSec=0;
+    drawWaveform(0);
+    $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
+    $('file-name').textContent='✨ [AI ตัดลมแล้ว] '+fileName;
+    $('ai-status').textContent='🟢 AI ตัดลมเสร็จแล้ว ('+sec+' วิ) — กด ▶ ฟังได้เลย';
+  }catch(e){
+    alert('AI ตัดลมไม่สำเร็จ: '+e.message);
+  }finally{
+    btn.textContent=old;
+    updateAiButtons();
+  }
+};
+
+$('ai-revert-btn').onclick=()=>{
+  if(!origAudioBuffer)return;
+  stopAudio();
+  audioBuffer=origAudioBuffer;
+  aiCleaned=false;
+  offsetSec=0;
+  drawWaveform(0);
+  $('file-name').textContent=fileName;
+  $('ai-status').textContent='🟢 AI ตัดลมในเบราว์เซอร์ (WASM) พร้อมใช้งาน';
+  updateAiButtons();
+};
 
 function stopAudio(){
   if(sourceNode){try{sourceNode.stop()}catch{} sourceNode.disconnect(); sourceNode=null}
@@ -701,6 +823,7 @@ buildPresets();
 renderSavedPresets();
 syncUI();
 drawWaveform(0);
+initWasmAi();
 </script>
 </body>
 </html>
