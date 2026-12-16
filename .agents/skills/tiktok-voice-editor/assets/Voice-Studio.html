@@ -46,6 +46,14 @@ canvas#wave{width:100%;height:110px;border-radius:12px;background:#151326;displa
 .tools{padding:14px 20px;justify-content:flex-start;border-top:1px solid #eeeaf2}
 .tools button{font-size:14px}
 .presets-bar{padding:16px 20px;background:#fbfaff;border-top:1px solid #eeeaf2}
+.ai-bar{padding:12px 20px;background:linear-gradient(90deg,#eef4ff,#f5f0ff);border-top:1px solid #dce5ff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ai-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ai-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e6e8f0;color:#4a4d63}
+.ai-badge.on{background:#d8f8e5;color:#0e6b3a}
+.ai-btn{background:#1b6ef3;color:#fff;border-color:#1b6ef3;font-size:13px;padding:8px 14px}
+.ai-btn:hover:not(:disabled){background:#1259cc;border-color:#1259cc}
+.ai-btn:disabled{opacity:.45;cursor:not-allowed}
+.ai-bar select{border:1px solid #cfd8f3;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}
 .presets-bar label{display:block;font-size:13px;font-weight:700;color:#5030ad;margin-bottom:8px;letter-spacing:.5px}
 .preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .preset-tabs button{padding:10px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
@@ -116,6 +124,21 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
           <span>🟧 เป้าหมายเสียงพากย์: จุดสีส้ม (-6 ถึง -2 dB)</span>
           <span>แดง 0 dB</span>
         </div>
+      </div>
+    </div>
+
+    <div class="ai-bar">
+      <div class="ai-left">
+        <span class="ai-badge" id="ai-status">⚪ กำลังเช็ก DeepFilterNet3...</span>
+        <select id="ai-strength" aria-label="ระดับตัดลม AI">
+          <option value="18">AI ตัดลมเบา (18 dB)</option>
+          <option value="35">AI ตัดลมกลาง (35 dB)</option>
+          <option value="100" selected>AI ตัดลมจัดเต็ม (100 dB)</option>
+        </select>
+      </div>
+      <div class="ai-left">
+        <button class="ai-btn" id="ai-denoise-btn" disabled>🤖 AI ตัดเสียงลม (DeepFilterNet3)</button>
+        <button id="ai-revert-btn" hidden>↩ คืนเสียงก่อน AI</button>
       </div>
     </div>
 
@@ -236,8 +259,31 @@ const PRESETS=[
 ];
 
 let state={preset:'tiktok',wind:110,bass:1.5,deep:2.5,body:1.0,mid:1.5,pres:3.5,air:2.5,comp:70,rev:8,gain:4.5,sp:1.1,bypass:false};
-let actx=null, audioBuffer=null, sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
+let actx=null, audioBuffer=null, origAudioBuffer=null, currentFile=null, aiCleaned=false, aiServerOnline=false;
+let sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
 let nodes={}, analyser=null, rafId=null;
+const API_BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8765';
+
+async function checkAiServer(){
+  const badge=$('ai-status');
+  try{
+    const r=await fetch(API_BASE+'/api/health',{cache:'no-store'});
+    const j=await r.json();
+    aiServerOnline=!!j.ok;
+    badge.className='ai-badge'+(aiServerOnline?' on':'');
+    badge.textContent=aiServerOnline?'🟢 DeepFilterNet3 พร้อมใช้งาน':'⚪ ไม่พบ deep-filter.exe';
+  }catch{
+    aiServerOnline=false;
+    badge.className='ai-badge';
+    badge.textContent='⚪ เปิดผ่าน Start-Voice-Studio.bat เพื่อใช้ AI';
+  }
+  updateAiBtn();
+}
+
+function updateAiBtn(){
+  $('ai-denoise-btn').disabled=!(aiServerOnline && currentFile);
+  $('ai-revert-btn').hidden=!aiCleaned;
+}
 
 function buildPresets(){
   const box=$('preset-tabs');
@@ -380,16 +426,69 @@ function drawWaveform(progress=0){
 async function loadFile(file){
   if(!file)return;
   stopAudio();
+  currentFile=file;
+  aiCleaned=false;
   fileName=file.name;
   $('file-name').textContent=fileName;
   if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
   const arr=await file.arrayBuffer();
   audioBuffer=await actx.decodeAudioData(arr);
+  origAudioBuffer=audioBuffer;
   offsetSec=0;
   $('play').disabled=false; $('ab-btn').disabled=false; $('export-wav').disabled=false;
   $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
   drawWaveform(0);
+  updateAiBtn();
 }
+
+$('ai-denoise-btn').onclick=async()=>{
+  if(!currentFile||!aiServerOnline)return;
+  stopAudio();
+  const btn=$('ai-denoise-btn');
+  const oldTxt=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='⏳ AI กำลังล้างเสียงลม...';
+  try{
+    const atten=$('ai-strength').value;
+    const buf=await currentFile.arrayBuffer();
+    const res=await fetch(API_BASE+'/api/denoise?atten='+encodeURIComponent(atten)+'&pf=1',{
+      method:'POST',
+      headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(fileName)},
+      body:buf
+    });
+    if(!res.ok){
+      const err=await res.text();
+      throw new Error(err);
+    }
+    const sec=res.headers.get('X-Process-Seconds')||'';
+    const wavArr=await res.arrayBuffer();
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    audioBuffer=await actx.decodeAudioData(wavArr);
+    aiCleaned=true;
+    offsetSec=0;
+    drawWaveform(0);
+    $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
+    $('ai-status').textContent='🟢 DeepFilterNet3 ล้างลมเสร็จแล้ว'+(sec?' ('+sec+' วิ)':'');
+    $('file-name').textContent='✨ [AI คลีน] '+fileName;
+  }catch(e){
+    alert('DeepFilterNet ไม่สามารถประมวลผลได้: '+e.message);
+  }finally{
+    btn.textContent=oldTxt;
+    updateAiBtn();
+  }
+};
+
+$('ai-revert-btn').onclick=()=>{
+  if(!origAudioBuffer)return;
+  stopAudio();
+  audioBuffer=origAudioBuffer;
+  aiCleaned=false;
+  offsetSec=0;
+  drawWaveform(0);
+  $('file-name').textContent=fileName;
+  $('ai-status').textContent='🟢 DeepFilterNet3 พร้อมใช้งาน';
+  updateAiBtn();
+};
 
 function stopAudio(){
   if(sourceNode){try{sourceNode.stop()}catch{} sourceNode.disconnect(); sourceNode=null}
@@ -512,7 +611,7 @@ $('copy-preset').onclick=()=>{
 };
 $('copy-resemble').onclick=()=>copyStr($('resemble-cmd').textContent,$('copy-resemble'));
 
-buildPresets();syncUI();drawWaveform(0);
+buildPresets();syncUI();drawWaveform(0);checkAiServer();
 </script>
 </body>
 </html>
