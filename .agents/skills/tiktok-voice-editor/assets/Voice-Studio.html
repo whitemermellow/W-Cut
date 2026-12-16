@@ -46,7 +46,7 @@ canvas#wave{width:100%;height:104px;border-radius:12px;background:#151326;displa
 .zone-hint{font-size:11px;color:#ffb86c;margin-top:5px;display:flex;justify-content:space-between}
 .presets-bar{padding:14px 20px;background:#fbfaff;border-top:1px solid #eeeaf2}
 .presets-bar label{display:block;font-size:13px;font-weight:700;color:#5030ad;margin-bottom:7px}
-.preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.preset-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .preset-tabs button{padding:9px 5px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
 .preset-tabs button small{font-size:10.5px;opacity:.75;font-weight:500}
 .saved-bar{padding:12px 20px;background:#fff8f0;border-top:1px solid #f0e3d1}
@@ -207,12 +207,20 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
         <input type="range" id="s-mid" min="-8" max="8" step="0.5" value="-7">
       </div>
       <div>
-        <label>คมพุ่ง (3.5kHz) <span id="v-pres">+0.5 dB</span></label>
-        <input type="range" id="s-pres" min="-8" max="8" step="0.5" value="0.5">
+        <label>คมพุ่ง (3.5kHz) <span id="v-pres">-0.5 dB</span></label>
+        <input type="range" id="s-pres" min="-8" max="8" step="0.5" value="-0.5">
       </div>
       <div>
-        <label>ใสปลายเสียง (10kHz) <span id="v-air">-6.0 dB</span></label>
-        <input type="range" id="s-air" min="-8" max="8" step="0.5" value="-6">
+        <label>ลดซ่า/ส.ซ. (De-Ess 6.5kHz) <span id="v-deess">-3.0 dB</span></label>
+        <input type="range" id="s-deess" min="-8" max="6" step="0.5" value="-3">
+      </div>
+      <div>
+        <label>ใสปลายเสียง (10kHz) <span id="v-air">-3.5 dB</span></label>
+        <input type="range" id="s-air" min="-8" max="8" step="0.5" value="-3.5">
+      </div>
+      <div>
+        <label>พลังเสียงกลาง (2.2kHz) <span id="v-umid">+2.2 dB</span></label>
+        <input type="range" id="s-umid" min="-6" max="6" step="0.5" value="2.2">
       </div>
     </div>
 
@@ -287,18 +295,24 @@ const LS_SAVED='wcut_voice_saved_presets_v1';
 const LS_PATHS='wcut_voice_paths_v1';
 
 const PRESETS=[
-  {id:'raw',     name:'ต้นฉบับ',      sub:'ไม่แต่ง',          wind:0,   bass:0,   deep:0,   body:0,   mid:0,   pres:0,   air:0,   comp:0,  rev:0,  gain:0,   sp:1.0},
-  {id:'tiktok',  name:'TikTok ป้ายยา', sub:'พุ่ง คม ตัดลม',    wind:110, bass:1.5, deep:2.5, body:1.0, mid:1.5, pres:3.5, air:2.5, comp:70, rev:8,  gain:4.5, sp:1.1},
-  {id:'podcast', name:'Podcast แน่น',  sub:'เบสทุ้มหนา',       wind:90,  bass:3.5, deep:4.5, body:2.5, mid:0.5, pres:2.0, air:1.5, comp:75, rev:10, gain:4.0, sp:1.1},
-  {id:'studio',  name:'Studio ฉ่ำ',    sub:'หนาอุ่น ไม่แห้ง',  wind:100, bass:2.0, deep:3.5, body:2.0, mid:1.0, pres:3.0, air:2.0, comp:65, rev:18, gain:4.0, sp:1.1},
-  {id:'resemble',name:'Resemble Style',sub:'ตัดลมแรง ใสคม',    wind:150, bass:1.0, deep:2.5, body:1.5, mid:2.0, pres:4.5, air:3.5, comp:80, rev:6,  gain:5.0, sp:1.1},
+  {id:'raw',            name:'ต้นฉบับ',         sub:'ไม่แต่ง',         wind:0,   bass:0,    deep:0,    body:0,    mid:0,   umid:0,   pres:0,    deess:0,    air:0,    comp:0,  rev:0,  gain:0,   sp:1.0},
+  {id:'speech_enhance', name:'✨ Speech Enhance',sub:'ชัด พุ่ง ลดซ่า',  wind:80,  bass:-1.5, deep:-1.5, body:-1.0, mid:5.0, umid:2.2, pres:-0.5, deess:-3.0, air:-3.5, comp:55, rev:4,  gain:5.0, sp:1.0},
+  {id:'tiktok',         name:'TikTok ป้ายยา',    sub:'พุ่ง คม ตัดลม',   wind:110, bass:1.5,  deep:2.5,  body:1.0,  mid:1.5, umid:1.0, pres:3.5,  deess:0,    air:2.5,  comp:70, rev:8,  gain:4.5, sp:1.1},
+  {id:'podcast',        name:'Podcast แน่น',     sub:'เบสทุ้มหนา',      wind:90,  bass:3.5,  deep:4.5,  body:2.5,  mid:0.5, umid:0,   pres:2.0,  deess:-1.0, air:1.5,  comp:75, rev:10, gain:4.0, sp:1.1},
+  {id:'studio',         name:'Studio ฉ่ำ',       sub:'หนาอุ่น ไม่แห้ง', wind:100, bass:2.0,  deep:3.5,  body:2.0,  mid:1.0, umid:0.5, pres:3.0,  deess:-1.0, air:2.0,  comp:65, rev:18, gain:4.0, sp:1.1},
+  {id:'resemble',       name:'Resemble Style',   sub:'ตัดลมแรง ใสคม',   wind:150, bass:1.0,  deep:2.5,  body:1.5,  mid:2.0, umid:1.0, pres:4.5,  deess:-1.5, air:3.5,  comp:80, rev:6,  gain:5.0, sp:1.1},
 ];
 
-// Default user-saved preset from user's exact formula
+// Default user-saved presets (including measured Speech Enhancement target + user's warm preset)
 const DEFAULT_SAVED=[
   {
+    name:'Speech Enhancement (เทียบไฟล์จริง)',
+    preset:'speech_enhance', wind:80, bass:-1.5, deep:-1.5, body:-1.0, mid:5.0, umid:2.2, pres:-0.5, deess:-3.0, air:-3.5, comp:55, rev:4, gain:5.0, sp:1.0,
+    aiDenoise:true, aiAtten:100, cutSilence:false
+  },
+  {
     name:'สูตรของฉัน (ทุ้มนุ่ม)',
-    preset:'raw', wind:110, bass:4.5, deep:8.0, body:-1.5, mid:-7.0, pres:0.5, air:-6.0, comp:0, rev:35, gain:2.0, sp:1.0,
+    preset:'raw', wind:110, bass:4.5, deep:8.0, body:-1.5, mid:-7.0, umid:0, pres:0.5, deess:0, air:-6.0, comp:0, rev:35, gain:2.0, sp:1.0,
     aiDenoise:true, aiAtten:100, cutSilence:true
   }
 ];
@@ -306,7 +320,13 @@ const DEFAULT_SAVED=[
 function loadSavedPresets(){
   try{
     const raw=localStorage.getItem(LS_SAVED);
-    if(raw){const arr=JSON.parse(raw); if(Array.isArray(arr)&&arr.length) return arr;}
+    if(raw){
+      const arr=JSON.parse(raw);
+      if(Array.isArray(arr)&&arr.length){
+        if(!arr.some(x=>x.name===DEFAULT_SAVED[0].name)) arr.unshift(JSON.parse(JSON.stringify(DEFAULT_SAVED[0])));
+        return arr;
+      }
+    }
   }catch{}
   return JSON.parse(JSON.stringify(DEFAULT_SAVED));
 }
@@ -318,9 +338,9 @@ let savedPresets=loadSavedPresets();
 let activeSavedName=savedPresets[0]?.name||'';
 
 let state={
-  preset:'raw', wind:110, bass:4.5, deep:8.0, body:-1.5, mid:-7.0, pres:0.5, air:-6.0,
-  comp:0, rev:35, gain:2.0, sp:1.0, bypass:false,
-  aiDenoise:true, aiAtten:100, cutSilence:true
+  preset:'speech_enhance', wind:80, bass:-1.5, deep:-1.5, body:-1.0, mid:5.0, umid:2.2, pres:-0.5, deess:-3.0, air:-3.5,
+  comp:55, rev:4, gain:5.0, sp:1.0, bypass:false,
+  aiDenoise:true, aiAtten:100, cutSilence:false
 };
 
 let actx=null, audioBuffer=null, origAudioBuffer=null, aiCleaned=false, rnnMod=null;
@@ -436,7 +456,7 @@ $('save-preset-btn').onclick=()=>{
   const nm=($('save-name').value||'').trim()||('สูตรของฉัน #'+(savedPresets.length+1));
   const entry={
     name:nm, preset:state.preset, wind:state.wind, bass:state.bass, deep:state.deep,
-    body:state.body, mid:state.mid, pres:state.pres, air:state.air, comp:state.comp,
+    body:state.body, mid:state.mid, umid:state.umid, pres:state.pres, deess:state.deess, air:state.air, comp:state.comp,
     rev:state.rev, gain:state.gain, sp:state.sp,
     aiDenoise:state.aiDenoise, aiAtten:state.aiAtten, cutSilence:state.cutSilence
   };
@@ -460,7 +480,7 @@ function buildPresets(){
     b.innerHTML='<strong>'+p.name+'</strong><small>'+p.sub+'</small>';
     b.onclick=()=>{
       activeSavedName='';
-      state={...state,preset:p.id,wind:p.wind,bass:p.bass,deep:p.deep,body:p.body,mid:p.mid,pres:p.pres,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
+      state={...state,preset:p.id,wind:p.wind,bass:p.bass,deep:p.deep,body:p.body,mid:p.mid,umid:p.umid||0,pres:p.pres,deess:p.deess||0,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
       syncUI();applyLiveParams();renderSavedPresets();
     };
     box.append(b);
@@ -483,9 +503,11 @@ function createChain(ctx, dest){
   const bass=ctx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=90;
   const deep=ctx.createBiquadFilter(); deep.type='peaking'; deep.frequency.value=180; deep.Q.value=1.0;
   const body=ctx.createBiquadFilter(); body.type='peaking'; body.frequency.value=320; body.Q.value=1.1;
-  const mid=ctx.createBiquadFilter();  mid.type='peaking';  mid.frequency.value=1200; mid.Q.value=1.0;
-  const pres=ctx.createBiquadFilter(); pres.type='peaking'; pres.frequency.value=3500; pres.Q.value=1.0;
-  const air=ctx.createBiquadFilter();  air.type='highshelf'; air.frequency.value=10000;
+  const mid=ctx.createBiquadFilter();   mid.type='peaking';   mid.frequency.value=1200; mid.Q.value=0.9;
+  const umid=ctx.createBiquadFilter();  umid.type='peaking';  umid.frequency.value=2200; umid.Q.value=1.1;
+  const pres=ctx.createBiquadFilter();  pres.type='peaking';  pres.frequency.value=3500; pres.Q.value=1.0;
+  const deess=ctx.createBiquadFilter(); deess.type='peaking'; deess.frequency.value=6500; deess.Q.value=1.2;
+  const air=ctx.createBiquadFilter();   air.type='highshelf'; air.frequency.value=10000;
   const comp=ctx.createDynamicsCompressor(); comp.attack.value=0.008; comp.release.value=0.09; comp.knee.value=12;
   const dry=ctx.createGain();
   const wet=ctx.createGain();
@@ -494,11 +516,11 @@ function createChain(ctx, dest){
   const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-1.5; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.05;
 
   hp1.connect(hp2); hp2.connect(bass); bass.connect(deep); deep.connect(body);
-  body.connect(mid); mid.connect(pres); pres.connect(air); air.connect(comp);
+  body.connect(mid); mid.connect(umid); umid.connect(pres); pres.connect(deess); deess.connect(air); air.connect(comp);
   comp.connect(dry); dry.connect(makeup);
   comp.connect(conv); conv.connect(wet); wet.connect(makeup);
   makeup.connect(lim); lim.connect(dest);
-  return {in:hp1,hp1,hp2,bass,deep,body,mid,pres,air,comp,dry,wet,makeup,lim};
+  return {in:hp1,hp1,hp2,bass,deep,body,mid,umid,pres,deess,air,comp,dry,wet,makeup,lim};
 }
 
 function setChainParams(ch, st){
@@ -510,7 +532,9 @@ function setChainParams(ch, st){
   ch.deep.gain.value=active?st.deep:0;
   ch.body.gain.value=active?st.body:0;
   ch.mid.gain.value=active?st.mid:0;
+  ch.umid.gain.value=active?(st.umid||0):0;
   ch.pres.gain.value=active?st.pres:0;
+  ch.deess.gain.value=active?(st.deess||0):0;
   ch.air.gain.value=active?st.air:0;
   const cRatio=active?(1+(st.comp/100)*4.5):1;
   ch.comp.threshold.value=active?(-12-(st.comp/100)*16):0;
@@ -544,6 +568,7 @@ function buildProcessCommand(){
     '--body '+state.body,
     '--mid '+state.mid,
     '--pres '+state.pres,
+    '--deess '+(state.deess||0),
     '--air '+state.air,
     '--comp '+state.comp,
     '--room '+state.rev,
@@ -567,7 +592,9 @@ function syncUI(){
   $('s-deep').value=state.deep; $('v-deep').textContent=fmt(state.deep);
   $('s-body').value=state.body; $('v-body').textContent=fmt(state.body);
   $('s-mid').value=state.mid;   $('v-mid').textContent=fmt(state.mid);
+  $('s-umid').value=state.umid||0; $('v-umid').textContent=fmt(state.umid||0);
   $('s-pres').value=state.pres; $('v-pres').textContent=fmt(state.pres);
+  $('s-deess').value=state.deess||0; $('v-deess').textContent=fmt(state.deess||0);
   $('s-air').value=state.air;   $('v-air').textContent=fmt(state.air);
   $('s-comp').value=state.comp; $('v-comp').textContent=state.comp+'%';
   $('s-rev').value=state.rev;   $('v-rev').textContent=state.rev+'%';
@@ -589,7 +616,7 @@ function syncUI(){
   $('process-cmd').value=buildProcessCommand();
 }
 
-['wind','bass','deep','body','mid','pres','air','comp','rev','gain'].forEach(k=>{
+['wind','bass','deep','body','mid','umid','pres','deess','air','comp','rev','gain'].forEach(k=>{
   $('s-'+k).oninput=e=>{
     state[k]=Number(e.target.value);
     state.bypass=false;

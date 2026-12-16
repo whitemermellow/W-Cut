@@ -163,11 +163,12 @@ def measure_volume(ffmpeg: str, audio_path: pathlib.Path) -> tuple[float, float]
 
 
 VOICE_PRESET_PARAMS = {
-    "raw":      dict(wind=0,   bass=0.0, deep=0.0, body=0.0, mid=0.0, pres=0.0, air=0.0, comp=0,  room=0,  gain=0.0),
-    "tiktok":   dict(wind=110, bass=1.5, deep=2.5, body=1.0, mid=1.5, pres=3.5, air=2.5, comp=70, room=8,  gain=4.5),
-    "podcast":  dict(wind=90,  bass=3.5, deep=4.5, body=2.5, mid=0.5, pres=2.0, air=1.5, comp=75, room=10, gain=4.0),
-    "studio":   dict(wind=100, bass=2.0, deep=3.5, body=2.0, mid=1.0, pres=3.0, air=2.0, comp=65, room=18, gain=4.0),
-    "resemble": dict(wind=150, bass=1.0, deep=2.5, body=1.5, mid=2.0, pres=4.5, air=3.5, comp=80, room=6,  gain=5.0),
+    "raw":            dict(wind=0,   bass=0.0,  deep=0.0,  body=0.0,  mid=0.0, pres=0.0,  deess=0.0,  air=0.0,  comp=0,  room=0,  gain=0.0),
+    "speech_enhance": dict(wind=80,  bass=-1.5, deep=-1.5, body=-1.0, mid=5.0, pres=-0.5, deess=-3.0, air=-3.5, comp=55, room=4,  gain=5.0),
+    "tiktok":         dict(wind=110, bass=1.5,  deep=2.5,  body=1.0,  mid=1.5, pres=3.5,  deess=0.0,  air=2.5,  comp=70, room=8,  gain=4.5),
+    "podcast":        dict(wind=90,  bass=3.5,  deep=4.5,  body=2.5,  mid=0.5, pres=2.0,  deess=-1.0, air=1.5,  comp=75, room=10, gain=4.0),
+    "studio":         dict(wind=100, bass=2.0,  deep=3.5,  body=2.0,  mid=1.0, pres=3.0,  deess=-1.0, air=2.0,  comp=65, room=18, gain=4.0),
+    "resemble":       dict(wind=150, bass=1.0,  deep=2.5,  body=1.5,  mid=2.0, pres=4.5,  deess=-1.5, air=3.5,  comp=80, room=6,  gain=5.0),
 }
 
 
@@ -179,6 +180,7 @@ def build_fx_chain(
     body: float | None = None,
     mid: float | None = None,
     pres: float | None = None,
+    deess: float | None = None,
     air: float | None = None,
     comp: int | None = None,
     room: int | None = None,
@@ -187,7 +189,7 @@ def build_fx_chain(
     p = dict(VOICE_PRESET_PARAMS.get(preset, VOICE_PRESET_PARAMS["tiktok"]))
     overrides = {
         "wind": wind_cut, "bass": bass, "deep": deep, "body": body,
-        "mid": mid, "pres": pres, "air": air, "comp": comp, "room": room, "gain": gain,
+        "mid": mid, "pres": pres, "deess": deess, "air": air, "comp": comp, "room": room, "gain": gain,
     }
     for k, v in overrides.items():
         if v is not None:
@@ -205,9 +207,13 @@ def build_fx_chain(
     if p["body"]:
         filters.append(f"equalizer=f=320:t=q:w=1.1:g={p['body']:.1f}")
     if p["mid"]:
-        filters.append(f"equalizer=f=1200:t=q:w=1.0:g={p['mid']:.1f}")
+        filters.append(f"equalizer=f=1200:t=q:w=0.9:g={p['mid']:.1f}")
+        if preset == "speech_enhance" and p["mid"] >= 3.0:
+            filters.append("equalizer=f=2200:t=q:w=1.1:g=2.2")
     if p["pres"]:
         filters.append(f"equalizer=f=3500:t=q:w=1.0:g={p['pres']:.1f}")
+    if p.get("deess"):
+        filters.append(f"equalizer=f=6500:t=q:w=1.2:g={p['deess']:.1f}")
     if p["air"]:
         filters.append(f"treble=g={p['air']:.1f}:f=10000")
     if p["comp"] and p["comp"] > 0:
@@ -238,6 +244,7 @@ def process_voice(
     body: float | None = None,
     mid: float | None = None,
     pres: float | None = None,
+    deess: float | None = None,
     air: float | None = None,
     comp: int | None = None,
     room: int | None = None,
@@ -274,7 +281,7 @@ def process_voice(
 
         fx = build_fx_chain(
             preset=preset, wind_cut=wind_cut, bass=bass, deep=deep, body=body,
-            mid=mid, pres=pres, air=air, comp=comp, room=room, gain=gain,
+            mid=mid, pres=pres, deess=deess, air=air, comp=comp, room=room, gain=gain,
         )
         fx_chain = f"{fx}," if fx else ""
         tail = f"atempo={speed:.3f},{fx_chain}loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
@@ -354,6 +361,7 @@ def main() -> int:
     parser.add_argument("--body", type=float, default=None, help="Body/Thick EQ gain dB at 320Hz")
     parser.add_argument("--mid", type=float, default=None, help="Mid EQ gain dB at 1.2kHz")
     parser.add_argument("--pres", type=float, default=None, help="Presence EQ gain dB at 3.5kHz")
+    parser.add_argument("--deess", type=float, default=None, help="De-Esser / Sibilance cut dB at 6.5kHz")
     parser.add_argument("--air", type=float, default=None, help="Air EQ gain dB at 10kHz")
     parser.add_argument("--comp", type=int, default=None, help="Compressor strength 0-100")
     parser.add_argument("--room", type=int, default=None, help="Studio room ambience 0-35")
@@ -373,6 +381,7 @@ def main() -> int:
         args.body,
         args.mid,
         args.pres,
+        args.deess,
         args.air,
         args.comp,
         args.room,
