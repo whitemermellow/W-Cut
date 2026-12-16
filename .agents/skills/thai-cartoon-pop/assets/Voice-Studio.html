@@ -50,16 +50,26 @@ canvas#wave{width:100%;height:110px;border-radius:12px;background:#151326;displa
 .preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .preset-tabs button{padding:10px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
 .preset-tabs button small{font-size:11px;opacity:.75;font-weight:500}
-.controls label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:11px 0 4px}
+.controls label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:9px 0 3px}
 .controls label span{font-family:monospace;color:#5030ad;background:#f4f2fa;padding:1px 7px;border-radius:6px;font-size:12px}
 .controls input[type=range]{width:100%;accent-color:#6552ef;cursor:pointer}
+.wind-box{background:#f4f7ff;border:1px solid #d7e2ff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.wind-box label{margin-top:0;color:#1b45a8}
+.wind-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
+.wind-row button{padding:5px 2px;font-size:11px;border-radius:8px}
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.gh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.gh-item{background:#fbfaff;border:1px solid #e7e3f5;border-radius:14px;padding:12px}
+.gh-item strong{display:block;font-size:15px;color:#29243c}
+.gh-item small{display:block;color:#605d70;font-weight:500;margin:4px 0 8px}
+.gh-item code{margin:0;padding:8px 10px;font-size:11.5px}
 .speed-row{display:flex;gap:6px;margin-top:4px}
 .speed-row button{flex:1;padding:7px 4px;font-size:13px;border-radius:10px}
 .resemble-card{margin-top:18px;border-radius:20px;background:#fff;border:1px solid #e3e0d6;padding:20px}
 .resemble-card code{display:block;background:#1e1c30;color:#c9f7ff;padding:12px 14px;border-radius:12px;font-size:13px;overflow-x:auto;margin:10px 0}
 textarea#cmd{width:100%;height:84px;margin-top:10px;border-radius:10px;border:1px solid #d6d3ca;padding:8px;font-family:monospace;font-size:12px}
 footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e70;font-size:14px}
-@media(max-width:880px){.lab{grid-template-columns:1fr}.preset-tabs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:880px){.lab,.gh-grid,.eq-grid{grid-template-columns:1fr}.preset-tabs{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -124,28 +134,55 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
   </div>
 
   <div class="panel controls">
-    <h2>ปรับจูนเสียงละเอียด</h2>
+    <h2>ปรับจูนเสียงละเอียด (EQ + ตัดลม)</h2>
 
-    <label>ความอุ่น / เนื้อเสียง (Warmth 180Hz) <span id="v-warm">+3.0 dB</span></label>
-    <input type="range" id="s-warm" min="-6" max="8" step="0.5" value="3">
+    <div class="wind-box">
+      <label>💨 ตัดเสียงลม / ลมกระแทกไมค์ (24dB/oct) <span id="v-wind">110 Hz</span></label>
+      <input type="range" id="s-wind" min="0" max="240" step="10" value="110">
+      <div class="wind-row" id="wind-row">
+        <button data-w="0">ปิด</button>
+        <button data-w="80">80Hz เบา</button>
+        <button data-w="110" aria-pressed="true">110Hz พัดลม</button>
+        <button data-w="160">160Hz แรง</button>
+        <button data-w="220">220Hz พายุ</button>
+      </div>
+    </div>
 
-    <label>ลดความอู้อี้ (De-Mud 400Hz) <span id="v-mud">-2.0 dB</span></label>
-    <input type="range" id="s-mud" min="-8" max="2" step="0.5" value="-2">
+    <div class="eq-grid">
+      <div>
+        <label>เบส (Bass · 90Hz) <span id="v-bass">+1.5 dB</span></label>
+        <input type="range" id="s-bass" min="-8" max="8" step="0.5" value="1.5">
+      </div>
+      <div>
+        <label>ทุ้ม (Deep · 180Hz) <span id="v-deep">+2.5 dB</span></label>
+        <input type="range" id="s-deep" min="-8" max="8" step="0.5" value="2.5">
+      </div>
+      <div>
+        <label>หนา (Body · 320Hz) <span id="v-body">+1.0 dB</span></label>
+        <input type="range" id="s-body" min="-8" max="8" step="0.5" value="1">
+      </div>
+      <div>
+        <label>กลาง (Mid · 1.2kHz) <span id="v-mid">+1.5 dB</span></label>
+        <input type="range" id="s-mid" min="-8" max="8" step="0.5" value="1.5">
+      </div>
+      <div>
+        <label>คมพุ่ง (3.5kHz) <span id="v-pres">+3.5 dB</span></label>
+        <input type="range" id="s-pres" min="-6" max="8" step="0.5" value="3.5">
+      </div>
+      <div>
+        <label>ใสปลายเสียง (10kHz) <span id="v-air">+2.0 dB</span></label>
+        <input type="range" id="s-air" min="-6" max="8" step="0.5" value="2">
+      </div>
+    </div>
 
-    <label>ความคมพุ่ง (Presence 3.5kHz) <span id="v-pres">+3.5 dB</span></label>
-    <input type="range" id="s-pres" min="-4" max="8" step="0.5" value="3.5">
+    <label>ความแน่น / พุ่งใกล้หู (Compressor) <span id="v-comp">70%</span></label>
+    <input type="range" id="s-comp" min="0" max="100" step="5" value="70">
 
-    <label>ความใสปลายเสียง (Air 10kHz) <span id="v-air">+2.0 dB</span></label>
-    <input type="range" id="s-air" min="-4" max="6" step="0.5" value="2">
+    <label>ความฉ่ำแก้เสียงแห้ง (Studio Room) <span id="v-rev">8%</span></label>
+    <input type="range" id="s-rev" min="0" max="35" step="1" value="8">
 
-    <label>ความแน่น / พุ่งใกล้หู (Compressor) <span id="v-comp">65%</span></label>
-    <input type="range" id="s-comp" min="0" max="100" step="5" value="65">
-
-    <label>ความฉ่ำแก้เสียงแห้ง (Studio Room) <span id="v-rev">12%</span></label>
-    <input type="range" id="s-rev" min="0" max="35" step="1" value="12">
-
-    <label>ดันความดังเข้าจุดสีส้ม (Gain) <span id="v-gain">+4.0 dB</span></label>
-    <input type="range" id="s-gain" min="-4" max="14" step="0.5" value="4">
+    <label>ดันความดังเข้าจุดสีส้ม (Gain) <span id="v-gain">+4.5 dB</span></label>
+    <input type="range" id="s-gain" min="-4" max="14" step="0.5" value="4.5">
 
     <label>ความเร็วเสียงพูด (Speed) <span id="v-spd">1.10×</span></label>
     <div class="speed-row" id="speed-row">
@@ -160,14 +197,29 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
 <section class="resemble-card" id="resemble">
   <div class="row">
     <div>
-      <div class="tag">AI STUDIO RESTORATION (GITHUB)</div>
-      <h2 style="margin:4px 0">Resemble Enhance — AI ชุบชีวิตเสียงพากย์ 44.1 kHz</h2>
+      <div class="tag">GITHUB AI DENOISE &amp; WIND REMOVAL</div>
+      <h2 style="margin:4px 0">เครื่องมือ AI ตัดเสียงลม &amp; ชุบชีวิตเสียงพากย์ (GitHub)</h2>
     </div>
     <button id="copy-resemble">คัดลอกคำสั่ง Resemble Enhance</button>
   </div>
-  <p>ถ้าอยากใช้โมเดล AI ของ <b>resemble-ai/resemble-enhance</b> เพื่อลบเสียงรบกวนและเติมเนื้อเสียงสตูดิโอ (หรือเปิดหน้า Web UI ในเครื่อง) สามารถรันคำสั่งนี้ใน PowerShell ได้เลยครับ:</p>
-  <code id="resemble-cmd">resemble-enhance input_dir output_dir --denoise_only False</code>
-  <small>หมายเหตุ: ในหน้าเว็บนี้คุณสามารถเลือกแท็บ <b>Resemble Style</b> ด้านบนเพื่อจำลองโทนเสียงคมชัด 44.1kHz และ Export ใช้งานได้ทันทีโดยไม่ต้องรอโหลดโมเดล AI</small>
+  <p>ถ้าอัดเสียงกลางแจ้งหรือมีลมเป่าไมค์แรงจน EQ ธรรมดาเอาไม่อยู่ สามารถใช้โมเดล AI Open-Source บน GitHub เหล่านี้ล้างเสียงลมก่อนได้ครับ:</p>
+  <div class="gh-grid">
+    <div class="gh-item">
+      <strong>1. DeepFilterNet</strong>
+      <small>Rikorose/DeepFilterNet · ตัดลม/พัดลมเนียนและเร็วมาก (48kHz เบา รันได้ทั้ง CPU/GPU)</small>
+      <code>pip install deepfilternet &amp;&amp; deep-filter in.wav -o out.wav</code>
+    </div>
+    <div class="gh-item">
+      <strong>2. Resemble Enhance</strong>
+      <small>resemble-ai/resemble-enhance · ตัดลม + เติมเนื้อเสียงหนาฉ่ำระดับห้องอัด (CUDA GPU)</small>
+      <code id="resemble-cmd">resemble-enhance input_dir output_dir --device cuda</code>
+    </div>
+    <div class="gh-item">
+      <strong>3. ClearerVoice-Studio</strong>
+      <small>modelscope/ClearerVoice-Studio · โมเดล MossFormer2_SE_48K กู้เสียงลมแรง/เสียงก้อง</small>
+      <code>pip install clearvoice</code>
+    </div>
+  </div>
 </section>
 
 <footer>W-Cut Voice Studio • ทำงานออฟไลน์ 100% บนเบราว์เซอร์ (Web Audio API) · ใช้งานคู่กับ Thai-Pop-Studio.html</footer>
@@ -176,14 +228,14 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
 <script>
 const $=id=>document.getElementById(id);
 const PRESETS=[
-  {id:'raw',     name:'ต้นฉบับ',      sub:'ไม่แต่ง',         warm:0,   mud:0,    pres:0,   air:0,   comp:0,  rev:0,  gain:0,   sp:1.0},
-  {id:'tiktok',  name:'TikTok ป้ายยา', sub:'พุ่ง คม ชัด',     warm:2.5, mud:-2.0, pres:4.0, air:2.5, comp:70, rev:8,  gain:4.5, sp:1.1},
-  {id:'podcast', name:'Podcast แน่น',  sub:'อุ่น มีพลัง',     warm:4.5, mud:-3.0, pres:2.5, air:1.5, comp:75, rev:10, gain:4.0, sp:1.1},
-  {id:'studio',  name:'Studio ฉ่ำ',    sub:'แก้เสียงแห้ง',    warm:3.5, mud:-2.0, pres:3.0, air:2.0, comp:65, rev:20, gain:4.0, sp:1.1},
-  {id:'resemble',name:'Resemble Style',sub:'ใสคม 44.1kHz',    warm:3.0, mud:-3.5, pres:4.5, air:3.5, comp:80, rev:6,  gain:5.0, sp:1.1},
+  {id:'raw',     name:'ต้นฉบับ',      sub:'ไม่แต่ง',          wind:0,   bass:0,   deep:0,   body:0,   mid:0,   pres:0,   air:0,   comp:0,  rev:0,  gain:0,   sp:1.0},
+  {id:'tiktok',  name:'TikTok ป้ายยา', sub:'พุ่ง คม ตัดลม',    wind:110, bass:1.5, deep:2.5, body:1.0, mid:1.5, pres:3.5, air:2.5, comp:70, rev:8,  gain:4.5, sp:1.1},
+  {id:'podcast', name:'Podcast แน่น',  sub:'เบสทุ้มหนา',       wind:90,  bass:3.5, deep:4.5, body:2.5, mid:0.5, pres:2.0, air:1.5, comp:75, rev:10, gain:4.0, sp:1.1},
+  {id:'studio',  name:'Studio ฉ่ำ',    sub:'หนาอุ่น ไม่แห้ง',  wind:100, bass:2.0, deep:3.5, body:2.0, mid:1.0, pres:3.0, air:2.0, comp:65, rev:18, gain:4.0, sp:1.1},
+  {id:'resemble',name:'Resemble Style',sub:'ตัดลมแรง ใสคม',    wind:150, bass:1.0, deep:2.5, body:1.5, mid:2.0, pres:4.5, air:3.5, comp:80, rev:6,  gain:5.0, sp:1.1},
 ];
 
-let state={preset:'tiktok',warm:2.5,mud:-2.0,pres:4.0,air:2.5,comp:70,rev:8,gain:4.5,sp:1.1,bypass:false};
+let state={preset:'tiktok',wind:110,bass:1.5,deep:2.5,body:1.0,mid:1.5,pres:3.5,air:2.5,comp:70,rev:8,gain:4.5,sp:1.1,bypass:false};
 let actx=null, audioBuffer=null, sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
 let nodes={}, analyser=null, rafId=null;
 
@@ -196,7 +248,7 @@ function buildPresets(){
     b.setAttribute('aria-pressed',state.preset===p.id);
     b.innerHTML='<strong>'+p.name+'</strong><small>'+p.sub+'</small>';
     b.onclick=()=>{
-      state={...state,preset:p.id,warm:p.warm,mud:p.mud,pres:p.pres,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
+      state={...state,preset:p.id,wind:p.wind,bass:p.bass,deep:p.deep,body:p.body,mid:p.mid,pres:p.pres,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
       syncUI();applyLiveParams();
     };
     box.append(b);
@@ -216,11 +268,15 @@ function makeRoomImpulse(ctx, dur=0.18, decay=3.5){
 }
 
 function createChain(ctx, dest){
-  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=85;
-  const warm=ctx.createBiquadFilter(); warm.type='lowshelf'; warm.frequency.value=180;
-  const mud=ctx.createBiquadFilter(); mud.type='peaking'; mud.frequency.value=400; mud.Q.value=1.2;
+  // 2x cascaded highpass = 24dB/oct steep Wind & Plosive Cut
+  const hp1=ctx.createBiquadFilter(); hp1.type='highpass'; hp1.frequency.value=110; hp1.Q.value=0.71;
+  const hp2=ctx.createBiquadFilter(); hp2.type='highpass'; hp2.frequency.value=110; hp2.Q.value=0.71;
+  const bass=ctx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=90;
+  const deep=ctx.createBiquadFilter(); deep.type='peaking'; deep.frequency.value=180; deep.Q.value=1.0;
+  const body=ctx.createBiquadFilter(); body.type='peaking'; body.frequency.value=320; body.Q.value=1.1;
+  const mid=ctx.createBiquadFilter();  mid.type='peaking';  mid.frequency.value=1200; mid.Q.value=1.0;
   const pres=ctx.createBiquadFilter(); pres.type='peaking'; pres.frequency.value=3500; pres.Q.value=1.0;
-  const air=ctx.createBiquadFilter(); air.type='highshelf'; air.frequency.value=10000;
+  const air=ctx.createBiquadFilter();  air.type='highshelf'; air.frequency.value=10000;
   const comp=ctx.createDynamicsCompressor(); comp.attack.value=0.008; comp.release.value=0.09; comp.knee.value=12;
   const dry=ctx.createGain();
   const wet=ctx.createGain();
@@ -228,18 +284,23 @@ function createChain(ctx, dest){
   const makeup=ctx.createGain();
   const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-1.5; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.05;
 
-  hp.connect(warm); warm.connect(mud); mud.connect(pres); pres.connect(air); air.connect(comp);
+  hp1.connect(hp2); hp2.connect(bass); bass.connect(deep); deep.connect(body);
+  body.connect(mid); mid.connect(pres); pres.connect(air); air.connect(comp);
   comp.connect(dry); dry.connect(makeup);
   comp.connect(conv); conv.connect(wet); wet.connect(makeup);
   makeup.connect(lim); lim.connect(dest);
-  return {in:hp,hp,warm,mud,pres,air,comp,dry,wet,makeup,lim};
+  return {in:hp1,hp1,hp2,bass,deep,body,mid,pres,air,comp,dry,wet,makeup,lim};
 }
 
 function setChainParams(ch, st){
   const active=!st.bypass;
-  ch.hp.frequency.value=active?85:10;
-  ch.warm.gain.value=active?st.warm:0;
-  ch.mud.gain.value=active?st.mud:0;
+  const wf=(active && st.wind>0)?st.wind:10;
+  ch.hp1.frequency.value=wf;
+  ch.hp2.frequency.value=wf;
+  ch.bass.gain.value=active?st.bass:0;
+  ch.deep.gain.value=active?st.deep:0;
+  ch.body.gain.value=active?st.body:0;
+  ch.mid.gain.value=active?st.mid:0;
   ch.pres.gain.value=active?st.pres:0;
   ch.air.gain.value=active?st.air:0;
   const cRatio=active?(1+(st.comp/100)*4.5):1;
@@ -258,26 +319,33 @@ function applyLiveParams(){
 
 function syncUI(){
   const fmt=v=>(v>0?'+':'')+Number(v).toFixed(1)+' dB';
-  $('s-warm').value=state.warm; $('v-warm').textContent=fmt(state.warm);
-  $('s-mud').value=state.mud; $('v-mud').textContent=fmt(state.mud);
+  $('s-wind').value=state.wind; $('v-wind').textContent=state.wind>0?(state.wind+' Hz'):'ปิด (OFF)';
+  $('s-bass').value=state.bass; $('v-bass').textContent=fmt(state.bass);
+  $('s-deep').value=state.deep; $('v-deep').textContent=fmt(state.deep);
+  $('s-body').value=state.body; $('v-body').textContent=fmt(state.body);
+  $('s-mid').value=state.mid;   $('v-mid').textContent=fmt(state.mid);
   $('s-pres').value=state.pres; $('v-pres').textContent=fmt(state.pres);
-  $('s-air').value=state.air; $('v-air').textContent=fmt(state.air);
+  $('s-air').value=state.air;   $('v-air').textContent=fmt(state.air);
   $('s-comp').value=state.comp; $('v-comp').textContent=state.comp+'%';
-  $('s-rev').value=state.rev; $('v-rev').textContent=state.rev+'%';
+  $('s-rev').value=state.rev;   $('v-rev').textContent=state.rev+'%';
   $('s-gain').value=state.gain; $('v-gain').textContent=fmt(state.gain);
   $('v-spd').textContent=state.sp.toFixed(2)+'×';
+  [...$('wind-row').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.w)===state.wind));
   [...$('speed-row').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.sp)===state.sp));
   [...$('preset-tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===state.preset));
   $('ab-btn').textContent=state.bypass?'สลับฟัง: ต้นฉบับ (Bypass)':'สลับฟัง: เสียงแต่งแล้ว';
   $('ab-btn').setAttribute('aria-pressed',state.bypass);
 }
 
-['warm','mud','pres','air','comp','rev','gain'].forEach(k=>{
+['wind','bass','deep','body','mid','pres','air','comp','rev','gain'].forEach(k=>{
   $('s-'+k).oninput=e=>{
     state[k]=Number(e.target.value);
     state.bypass=false;
     syncUI();applyLiveParams();
   };
+});
+[...$('wind-row').children].forEach(b=>{
+  b.onclick=()=>{state.wind=Number(b.dataset.w);state.bypass=false;syncUI();applyLiveParams()};
 });
 [...$('speed-row').children].forEach(b=>{
   b.onclick=()=>{state.sp=Number(b.dataset.sp);syncUI();applyLiveParams()};
@@ -436,9 +504,10 @@ async function copyStr(s,btn){
 $('copy-preset').onclick=()=>{
   const p=PRESETS.find(x=>x.id===state.preset)||PRESETS[1];
   const s='ใช้สูตรแต่งเสียงพากย์ $tiktok-voice-editor แบบ '+p.name
-    +' | Warmth '+state.warm+'dB | De-Mud '+state.mud+'dB | Presence '+state.pres+'dB | Air '+state.air+'dB'
-    +' | Compressor '+state.comp+'% | Room '+state.rev+'% | Gain '+state.gain+'dB (จุดสีส้ม -13 LUFS) | Speed '+state.sp+'x'
-    +' | voice_pace flags: --preset '+state.preset+' --speed '+state.sp;
+    +' | ตัดลม '+state.wind+'Hz | เบส '+state.bass+'dB | ทุ้ม '+state.deep+'dB | หนา '+state.body+'dB | กลาง '+state.mid+'dB'
+    +' | คม '+state.pres+'dB | ใส '+state.air+'dB | Comp '+state.comp+'% | Room '+state.rev+'% | Gain '+state.gain+'dB (จุดสีส้ม)'
+    +' | Speed '+state.sp+'x | voice_pace flags: --preset '+state.preset+' --wind-cut '+state.wind
+    +' --bass '+state.bass+' --deep '+state.deep+' --body '+state.body+' --mid '+state.mid+' --speed '+state.sp;
   copyStr(s,$('copy-preset'));
 };
 $('copy-resemble').onclick=()=>copyStr($('resemble-cmd').textContent,$('copy-resemble'));

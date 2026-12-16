@@ -121,42 +121,57 @@ def measure_volume(ffmpeg: str, audio_path: pathlib.Path) -> tuple[float, float]
     )
 
 
-VOICE_PRESETS = {
-    "raw": "",
-    "tiktok": (
-        "highpass=f=85,"
-        "equalizer=f=180:t=q:w=1.0:g=2.5,"
-        "equalizer=f=400:t=q:w=1.2:g=-2.0,"
-        "equalizer=f=3500:t=q:w=1.0:g=4.0,"
-        "treble=g=2.5:f=10000,"
-        "acompressor=threshold=-22dB:ratio=3.5:attack=8:release=90:makeup=3"
-    ),
-    "podcast": (
-        "highpass=f=85,"
-        "equalizer=f=180:t=q:w=1.0:g=4.5,"
-        "equalizer=f=400:t=q:w=1.2:g=-3.0,"
-        "equalizer=f=3500:t=q:w=1.0:g=2.5,"
-        "treble=g=1.5:f=10000,"
-        "acompressor=threshold=-24dB:ratio=4.0:attack=8:release=100:makeup=3.5"
-    ),
-    "studio": (
-        "highpass=f=85,"
-        "equalizer=f=180:t=q:w=1.0:g=3.5,"
-        "equalizer=f=400:t=q:w=1.2:g=-2.0,"
-        "equalizer=f=3500:t=q:w=1.0:g=3.0,"
-        "treble=g=2.0:f=10000,"
-        "acompressor=threshold=-22dB:ratio=3.2:attack=8:release=90:makeup=3,"
-        "aecho=0.88:0.88:16:0.12"
-    ),
-    "resemble": (
-        "highpass=f=85,"
-        "equalizer=f=180:t=q:w=1.0:g=3.0,"
-        "equalizer=f=400:t=q:w=1.2:g=-3.5,"
-        "equalizer=f=3500:t=q:w=1.0:g=4.5,"
-        "treble=g=3.5:f=10000,"
-        "acompressor=threshold=-25dB:ratio=4.2:attack=6:release=80:makeup=4"
-    ),
+VOICE_PRESET_PARAMS = {
+    "raw":      dict(wind=0,   bass=0.0, deep=0.0, body=0.0, mid=0.0, pres=0.0, air=0.0, comp=None, room=False),
+    "tiktok":   dict(wind=110, bass=1.5, deep=2.5, body=1.0, mid=1.5, pres=3.5, air=2.5, comp="acompressor=threshold=-22dB:ratio=3.5:attack=8:release=90:makeup=3", room=False),
+    "podcast":  dict(wind=90,  bass=3.5, deep=4.5, body=2.5, mid=0.5, pres=2.0, air=1.5, comp="acompressor=threshold=-24dB:ratio=4.0:attack=8:release=100:makeup=3.5", room=False),
+    "studio":   dict(wind=100, bass=2.0, deep=3.5, body=2.0, mid=1.0, pres=3.0, air=2.0, comp="acompressor=threshold=-22dB:ratio=3.2:attack=8:release=90:makeup=3", room=True),
+    "resemble": dict(wind=150, bass=1.0, deep=2.5, body=1.5, mid=2.0, pres=4.5, air=3.5, comp="acompressor=threshold=-25dB:ratio=4.2:attack=6:release=80:makeup=4", room=False),
 }
+
+
+def build_fx_chain(
+    preset: str = "tiktok",
+    wind_cut: int | None = None,
+    bass: float | None = None,
+    deep: float | None = None,
+    body: float | None = None,
+    mid: float | None = None,
+) -> str:
+    p = dict(VOICE_PRESET_PARAMS.get(preset, VOICE_PRESET_PARAMS["tiktok"]))
+    if wind_cut is not None:
+        p["wind"] = wind_cut
+    if bass is not None:
+        p["bass"] = bass
+    if deep is not None:
+        p["deep"] = deep
+    if body is not None:
+        p["body"] = body
+    if mid is not None:
+        p["mid"] = mid
+
+    filters: list[str] = []
+    if p["wind"] and p["wind"] > 0:
+        # 24 dB/oct steep highpass to cut wind rumble & plosive puffs
+        filters.append(f"highpass=f={int(p['wind'])}:poles=2")
+        filters.append(f"highpass=f={int(p['wind'])}:poles=2")
+    if p["bass"]:
+        filters.append(f"bass=g={p['bass']:.1f}:f=90")
+    if p["deep"]:
+        filters.append(f"equalizer=f=180:t=q:w=1.0:g={p['deep']:.1f}")
+    if p["body"]:
+        filters.append(f"equalizer=f=320:t=q:w=1.1:g={p['body']:.1f}")
+    if p["mid"]:
+        filters.append(f"equalizer=f=1200:t=q:w=1.0:g={p['mid']:.1f}")
+    if p["pres"]:
+        filters.append(f"equalizer=f=3500:t=q:w=1.0:g={p['pres']:.1f}")
+    if p["air"]:
+        filters.append(f"treble=g={p['air']:.1f}:f=10000")
+    if p["comp"]:
+        filters.append(p["comp"])
+    if p["room"]:
+        filters.append("aecho=0.88:0.88:16:0.12")
+    return ",".join(filters)
 
 
 def process_voice(
@@ -166,6 +181,11 @@ def process_voice(
     noise_db: str = "-35dB",
     min_silence: float = 0.22,
     preset: str = "tiktok",
+    wind_cut: int | None = None,
+    bass: float | None = None,
+    deep: float | None = None,
+    body: float | None = None,
+    mid: float | None = None,
 ) -> float:
     ffmpeg = get_ffmpeg_exe()
     raw_mean, raw_max = measure_volume(ffmpeg, input_path)
@@ -179,8 +199,8 @@ def process_voice(
         parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
         labels.append(f"[s{i}]")
 
-    # Apply vocal preset (EQ + Compressor + optional Micro Ambience) then Orange Zone (-13 LUFS)
-    fx = VOICE_PRESETS.get(preset, VOICE_PRESETS["tiktok"])
+    # Apply Wind Cut + EQ (Bass/Deep/Body/Mid/Pres/Air) + Compressor then Orange Zone (-13 LUFS)
+    fx = build_fx_chain(preset=preset, wind_cut=wind_cut, bass=bass, deep=deep, body=body, mid=mid)
     fx_chain = f"{fx}," if fx else ""
     tail = f"atempo={speed:.3f},{fx_chain}loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
     if len(labels) == 1:
@@ -251,12 +271,29 @@ def main() -> int:
     parser.add_argument(
         "--preset",
         default="tiktok",
-        choices=list(VOICE_PRESETS.keys()),
+        choices=list(VOICE_PRESET_PARAMS.keys()),
         help="Voice mastering preset synced with Voice-Studio.html (default: tiktok)",
     )
+    parser.add_argument("--wind-cut", type=int, default=None, help="Wind/plosive highpass cut Hz (e.g. 0, 80, 110, 160, 220)")
+    parser.add_argument("--bass", type=float, default=None, help="Bass EQ gain dB at 90Hz")
+    parser.add_argument("--deep", type=float, default=None, help="Deep/Low EQ gain dB at 180Hz")
+    parser.add_argument("--body", type=float, default=None, help="Body/Thick EQ gain dB at 320Hz")
+    parser.add_argument("--mid", type=float, default=None, help="Mid EQ gain dB at 1.2kHz")
     args = parser.parse_args()
 
-    process_voice(args.input.resolve(), args.output.resolve(), args.speed, args.noise, args.min_silence, args.preset)
+    process_voice(
+        args.input.resolve(),
+        args.output.resolve(),
+        args.speed,
+        args.noise,
+        args.min_silence,
+        args.preset,
+        args.wind_cut,
+        args.bass,
+        args.deep,
+        args.body,
+        args.mid,
+    )
     return 0
 
 
