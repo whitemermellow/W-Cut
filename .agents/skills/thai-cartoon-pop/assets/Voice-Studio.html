@@ -3,81 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Studio • แต่งเสียงพากย์ TikTok</title>
+<title>Voice Studio • แต่งเสียงพากย์ &amp; Process Builder</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f6ef;color:#242138;font:16px/1.55 "Noto Sans Thai","Leelawadee UI",sans-serif}
-main{width:min(1180px,93%);margin:auto;padding-bottom:4em}
-button,input,select{font:inherit;color:inherit}
+main{width:min(1200px,94%);margin:auto;padding-bottom:4em}
+button,input,select,textarea{font:inherit;color:inherit}
 button,select{cursor:pointer}
-button{border:1px solid #d6d3ca;background:#fff;border-radius:12px;padding:9px 14px;font-weight:650;transition:border-color .15s,background .15s}
-button:hover{border-color:#6552ef}
+button{border:1px solid #d6d3ca;background:#fff;border-radius:12px;padding:8px 14px;font-weight:650;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:#6552ef}
+button:disabled{opacity:.45;cursor:not-allowed}
 button[aria-pressed=true],.dark{background:#29243c;color:#fff;border-color:#29243c}
 header,.row,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{padding:18px 0;border-bottom:1px solid #ddd9cf}
 header b{font:bold 22px Arial;letter-spacing:-1px}
 header b i{display:inline-block;background:#ff6b35;color:#fff;transform:rotate(-6deg);padding:6px 10px;border-radius:9px;margin-right:6px}
-nav{display:flex;gap:18px;align-items:center}
+nav{display:flex;gap:14px;align-items:center}
 a{color:inherit;text-decoration:none;font-weight:600}
 a:hover{color:#6247e9}
 .nav-pill{background:#ede9ff;color:#5030ad;padding:6px 12px;border-radius:10px;font-size:14px}
-h1{font-size:clamp(28px,4vw,48px);line-height:1.2;letter-spacing:-1px;margin:8px 0}
-h2{margin:0 0 10px;font-size:22px}
+h1{font-size:clamp(26px,3.6vw,44px);line-height:1.2;letter-spacing:-1px;margin:8px 0}
+h2{margin:0 0 10px;font-size:20px}
 p{margin:6px 0 14px;color:#605d70}
 small,.tag{font-size:13px;font-weight:650}
 .tag{color:#ff6b35;letter-spacing:1.6px}
-article{margin:26px 0 18px}
-.lab{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
-.panel{border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:22px;min-width:0}
+article{margin:24px 0 16px}
+.lab{display:grid;grid-template-columns:1.42fr 1fr;gap:18px}
+.panel{border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:20px;min-width:0}
 .left{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.dropzone{background:#201e35;background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:19px 19px;color:#fff;padding:24px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative}
+.dropzone{background:#201e35;background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:19px 19px;color:#fff;padding:22px;min-height:275px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .dropzone.drag{outline:3px dashed #ff9f1c;outline-offset:-8px}
 .file-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.browse-btn{background:#ff6b35;color:#fff;border-color:#ff6b35;padding:10px 18px;border-radius:12px;font-weight:700}
+.browse-btn{background:#ff6b35;color:#fff;border-color:#ff6b35;padding:9px 16px;border-radius:12px;font-weight:700}
 .browse-btn:hover{background:#e85a27;border-color:#e85a27}
-.file-name{font-size:14px;color:#d9d4ff;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
-canvas#wave{width:100%;height:110px;border-radius:12px;background:#151326;display:block;cursor:pointer}
+.file-name{font-size:13px;color:#d9d4ff;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+canvas#wave{width:100%;height:104px;border-radius:12px;background:#151326;display:block;cursor:pointer}
 .meter-box{background:#151326;border-radius:12px;padding:10px 14px}
 .meter-head{display:flex;justify-content:space-between;font-size:12px;color:#c9c3e8;margin-bottom:6px;font-family:monospace}
 .meter-track{height:14px;background:#2b2744;border-radius:999px;overflow:hidden;position:relative}
 .meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2ecc71 0%,#2ecc71 62%,#ff9f1c 68%,#ff7a00 88%,#ff3b30 95%);transition:width 40ms linear}
 .meter-zone{position:absolute;top:0;bottom:0;left:66%;width:24%;border-left:2px dashed #ff9f1c;border-right:2px dashed #ff3b30;pointer-events:none}
 .zone-hint{font-size:11px;color:#ffb86c;margin-top:5px;display:flex;justify-content:space-between}
-.tools{padding:14px 20px;justify-content:flex-start;border-top:1px solid #eeeaf2}
-.tools button{font-size:14px}
-.presets-bar{padding:16px 20px;background:#fbfaff;border-top:1px solid #eeeaf2}
-.ai-bar{padding:12px 20px;background:linear-gradient(90deg,#eef4ff,#f5f0ff);border-top:1px solid #dce5ff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ai-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ai-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e6e8f0;color:#4a4d63}
-.ai-badge.on{background:#d8f8e5;color:#0e6b3a}
-.ai-btn{background:#1b6ef3;color:#fff;border-color:#1b6ef3;font-size:13px;padding:8px 14px}
-.ai-btn:hover:not(:disabled){background:#1259cc;border-color:#1259cc}
-.ai-btn:disabled{opacity:.45;cursor:not-allowed}
-.ai-bar select{border:1px solid #cfd8f3;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}
-.presets-bar label{display:block;font-size:13px;font-weight:700;color:#5030ad;margin-bottom:8px;letter-spacing:.5px}
-.preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.preset-tabs button{padding:10px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
-.preset-tabs button small{font-size:11px;opacity:.75;font-weight:500}
+.presets-bar{padding:14px 20px;background:#fbfaff;border-top:1px solid #eeeaf2}
+.presets-bar label{display:block;font-size:13px;font-weight:700;color:#5030ad;margin-bottom:7px}
+.preset-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.preset-tabs button{padding:9px 5px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
+.preset-tabs button small{font-size:10.5px;opacity:.75;font-weight:500}
+.saved-bar{padding:12px 20px;background:#fff8f0;border-top:1px solid #f0e3d1}
+.saved-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.saved-head label{font-size:13px;font-weight:700;color:#b84c00;margin:0}
+.save-form{display:flex;gap:6px;align-items:center}
+.save-form input{border:1px solid #e0cdb6;border-radius:10px;padding:6px 10px;font-size:13px;width:190px;background:#fff}
+.save-btn{background:#ff6b35;color:#fff;border-color:#ff6b35;font-size:12.5px;padding:6px 12px}
+.saved-list{display:flex;gap:7px;flex-wrap:wrap}
+.saved-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e5cdb2;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:650;cursor:pointer}
+.saved-chip.active{background:#29243c;color:#fff;border-color:#29243c}
+.saved-chip .del{border:0;background:transparent;padding:0 2px;font-size:13px;opacity:.65;color:inherit}
+.saved-chip .del:hover{opacity:1;color:#ff4d4f}
+.tools{padding:12px 20px;justify-content:flex-start;border-top:1px solid #eeeaf2}
+.tools button{font-size:13.5px}
 .controls label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:9px 0 3px}
 .controls label span{font-family:monospace;color:#5030ad;background:#f4f2fa;padding:1px 7px;border-radius:6px;font-size:12px}
 .controls input[type=range]{width:100%;accent-color:#6552ef;cursor:pointer}
-.wind-box{background:#f4f7ff;border:1px solid #d7e2ff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.wind-box{background:#f4f7ff;border:1px solid #d7e2ff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .wind-box label{margin-top:0;color:#1b45a8}
 .wind-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
 .wind-row button{padding:5px 2px;font-size:11px;border-radius:8px}
 .eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
-.gh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-.gh-item{background:#fbfaff;border:1px solid #e7e3f5;border-radius:14px;padding:12px}
-.gh-item strong{display:block;font-size:15px;color:#29243c}
-.gh-item small{display:block;color:#605d70;font-weight:500;margin:4px 0 8px}
-.gh-item code{margin:0;padding:8px 10px;font-size:11.5px}
 .speed-row{display:flex;gap:6px;margin-top:4px}
 .speed-row button{flex:1;padding:7px 4px;font-size:13px;border-radius:10px}
-.resemble-card{margin-top:18px;border-radius:20px;background:#fff;border:1px solid #e3e0d6;padding:20px}
-.resemble-card code{display:block;background:#1e1c30;color:#c9f7ff;padding:12px 14px;border-radius:12px;font-size:13px;overflow-x:auto;margin:10px 0}
-textarea#cmd{width:100%;height:84px;margin-top:10px;border-radius:10px;border:1px solid #d6d3ca;padding:8px;font-family:monospace;font-size:12px}
-footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e70;font-size:14px}
-@media(max-width:880px){.lab,.gh-grid,.eq-grid{grid-template-columns:1fr}.preset-tabs{grid-template-columns:repeat(2,1fr)}}
+.process-card{margin-top:18px;border-radius:22px;background:#fff;border:1px solid #e3e0d6;padding:22px}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.step-box{background:#fbfaff;border:1px solid #e4dff4;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.step-num{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#6552ef;text-transform:uppercase}
+.step-box strong{font-size:15px}
+.step-box label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650;cursor:pointer}
+.step-box input[type=text],.step-box select{width:100%;border:1px solid #d6d3ca;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px}
+.step-summary{font-size:12.5px;color:#524d66;background:#f2effc;padding:8px 10px;border-radius:10px;line-height:1.5}
+.cmd-preview{width:100%;min-height:112px;border-radius:14px;border:1px solid #2e2948;background:#1b192b;color:#d6f5ff;padding:12px 14px;font-family:monospace;font-size:12.5px;line-height:1.55;resize:vertical}
+.copy-big{background:#6552ef;color:#fff;border-color:#6552ef;padding:10px 18px;font-size:14px}
+.copy-big:hover{background:#523ee0;border-color:#523ee0}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e70;font-size:14px}
+@media(max-width:900px){.lab,.steps-grid,.eq-grid{grid-template-columns:1fr}.preset-tabs{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -86,14 +93,14 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
   <b><i>VOICE</i> STUDIO</b>
   <nav>
     <a href="Thai-Pop-Studio.html" class="nav-pill">✨ สลับไป Thai Pop Studio</a>
-    <a href="#resemble">🤖 Resemble Enhance</a>
+    <a href="#process">⚡ คำสั่ง Process ทีละขั้น</a>
   </nav>
 </header>
 
 <article>
-  <div class="tag">W-CUT AUDIO MASTERING</div>
-  <h1>แต่งเสียงพากย์ TikTok ให้แน่น พุ่ง มีพลัง</h1>
-  <p>กด <b>Browse</b> เลือกไฟล์เสียงพากย์ของคุณ → เลือกแท็บสไตล์เสียง → ฟังเทียบก่อน-หลังแบบสดๆ พร้อมมิเตอร์จุดสีส้ม แล้วกดส่งออกไฟล์หรือคัดลอกสูตรให้ AI ได้เลย</p>
+  <div class="tag">STANDALONE VOICE STUDIO • จบในหน้าเดียว ไม่ต้องเปิด .BAT</div>
+  <h1>แต่งเสียงพากย์ บันทึกสูตรส่วนตัว &amp; สั่ง Process ทีละขั้น</h1>
+  <p>ลองฟังและปรับเสียงสดๆ ในหน้าเว็บ → กด <b>💾 บันทึกสูตรของฉัน</b> เก็บไว้ใช้รอบหน้า → ตั้งค่า <b>Process 3 ขั้น</b> (AI ตัดลม → EQ → โฟลเดอร์ส่งออก) แล้วกดคัดลอกส่งให้ AI รันทีเดียวจบ</p>
 </article>
 
 <section class="lab">
@@ -127,33 +134,28 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
       </div>
     </div>
 
-    <div class="ai-bar">
-      <div class="ai-left">
-        <span class="ai-badge" id="ai-status">⚪ กำลังเช็ก DeepFilterNet3...</span>
-        <select id="ai-strength" aria-label="ระดับตัดลม AI">
-          <option value="18">AI ตัดลมเบา (18 dB)</option>
-          <option value="35">AI ตัดลมกลาง (35 dB)</option>
-          <option value="100" selected>AI ตัดลมจัดเต็ม (100 dB)</option>
-        </select>
+    <div class="saved-bar">
+      <div class="saved-head">
+        <label>⭐ สูตรเสียงที่บันทึกไว้ (จำไว้ในเครื่องตลอด ไม่ต้องปรับใหม่)</label>
+        <div class="save-form">
+          <input type="text" id="save-name" placeholder="ตั้งชื่อสูตร เช่น ทุ้มนุ่มของฉัน">
+          <button class="save-btn" id="save-preset-btn">💾 บันทึกสูตรนี้</button>
+        </div>
       </div>
-      <div class="ai-left">
-        <button class="ai-btn" id="ai-denoise-btn" disabled>🤖 AI ตัดเสียงลม (DeepFilterNet3)</button>
-        <button id="ai-revert-btn" hidden>↩ คืนเสียงก่อน AI</button>
-      </div>
+      <div class="saved-list" id="saved-list"></div>
     </div>
 
     <div class="presets-bar">
-      <label>แถบเลือกสไตล์เสียง (คลิกเปลี่ยนฟังสดได้ทันที)</label>
+      <label>แถบสไตล์เสียงสำเร็จรูป</label>
       <div class="preset-tabs" id="preset-tabs"></div>
     </div>
 
     <div class="tools">
       <button class="dark" id="play" disabled>▶ เล่นเสียง</button>
       <button id="ab-btn" disabled>สลับฟัง: เสียงแต่งแล้ว</button>
-      <button id="export-wav" disabled>⬇ บันทึกไฟล์ .WAV</button>
-      <button class="dark" id="copy-preset">คัดลอกสูตรเสียง (ให้ AI)</button>
+      <button id="export-wav" disabled>⬇ บันทึกไฟล์ .WAV ทันที</button>
+      <button class="copy-big" id="copy-quick">📋 คัดลอกคำสั่ง Process ส่งให้ AI</button>
     </div>
-    <div style="padding:0 20px 14px"><textarea id="cmd" hidden></textarea></div>
   </div>
 
   <div class="panel controls">
@@ -173,83 +175,100 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid #d3cfc2;color:#625e
 
     <div class="eq-grid">
       <div>
-        <label>เบส (Bass · 90Hz) <span id="v-bass">+1.5 dB</span></label>
-        <input type="range" id="s-bass" min="-8" max="8" step="0.5" value="1.5">
+        <label>เบส (Bass · 90Hz) <span id="v-bass">+4.5 dB</span></label>
+        <input type="range" id="s-bass" min="-8" max="8" step="0.5" value="4.5">
       </div>
       <div>
-        <label>ทุ้ม (Deep · 180Hz) <span id="v-deep">+2.5 dB</span></label>
-        <input type="range" id="s-deep" min="-8" max="8" step="0.5" value="2.5">
+        <label>ทุ้ม (Deep · 180Hz) <span id="v-deep">+8.0 dB</span></label>
+        <input type="range" id="s-deep" min="-8" max="8" step="0.5" value="8">
       </div>
       <div>
-        <label>หนา (Body · 320Hz) <span id="v-body">+1.0 dB</span></label>
-        <input type="range" id="s-body" min="-8" max="8" step="0.5" value="1">
+        <label>หนา (Body · 320Hz) <span id="v-body">-1.5 dB</span></label>
+        <input type="range" id="s-body" min="-8" max="8" step="0.5" value="-1.5">
       </div>
       <div>
-        <label>กลาง (Mid · 1.2kHz) <span id="v-mid">+1.5 dB</span></label>
-        <input type="range" id="s-mid" min="-8" max="8" step="0.5" value="1.5">
+        <label>กลาง (Mid · 1.2kHz) <span id="v-mid">-7.0 dB</span></label>
+        <input type="range" id="s-mid" min="-8" max="8" step="0.5" value="-7">
       </div>
       <div>
-        <label>คมพุ่ง (3.5kHz) <span id="v-pres">+3.5 dB</span></label>
-        <input type="range" id="s-pres" min="-6" max="8" step="0.5" value="3.5">
+        <label>คมพุ่ง (3.5kHz) <span id="v-pres">+0.5 dB</span></label>
+        <input type="range" id="s-pres" min="-8" max="8" step="0.5" value="0.5">
       </div>
       <div>
-        <label>ใสปลายเสียง (10kHz) <span id="v-air">+2.0 dB</span></label>
-        <input type="range" id="s-air" min="-6" max="8" step="0.5" value="2">
+        <label>ใสปลายเสียง (10kHz) <span id="v-air">-6.0 dB</span></label>
+        <input type="range" id="s-air" min="-8" max="8" step="0.5" value="-6">
       </div>
     </div>
 
-    <label>ความแน่น / พุ่งใกล้หู (Compressor) <span id="v-comp">70%</span></label>
-    <input type="range" id="s-comp" min="0" max="100" step="5" value="70">
+    <label>ความแน่น / พุ่งใกล้หู (Compressor) <span id="v-comp">0%</span></label>
+    <input type="range" id="s-comp" min="0" max="100" step="5" value="0">
 
-    <label>ความฉ่ำแก้เสียงแห้ง (Studio Room) <span id="v-rev">8%</span></label>
-    <input type="range" id="s-rev" min="0" max="35" step="1" value="8">
+    <label>ความฉ่ำแก้เสียงแห้ง (Studio Room) <span id="v-rev">35%</span></label>
+    <input type="range" id="s-rev" min="0" max="35" step="1" value="35">
 
-    <label>ดันความดังเข้าจุดสีส้ม (Gain) <span id="v-gain">+4.5 dB</span></label>
-    <input type="range" id="s-gain" min="-4" max="14" step="0.5" value="4.5">
+    <label>ดันความดังเข้าจุดสีส้ม (Gain) <span id="v-gain">+2.0 dB</span></label>
+    <input type="range" id="s-gain" min="-4" max="14" step="0.5" value="2">
 
-    <label>ความเร็วเสียงพูด (Speed) <span id="v-spd">1.10×</span></label>
+    <label>ความเร็วเสียงพูด (Speed) <span id="v-spd">1.00×</span></label>
     <div class="speed-row" id="speed-row">
-      <button data-sp="1">1.0×</button>
+      <button data-sp="1" aria-pressed="true">1.0×</button>
       <button data-sp="1.05">1.05×</button>
-      <button data-sp="1.1" aria-pressed="true">1.1×</button>
+      <button data-sp="1.1">1.1×</button>
       <button data-sp="1.15">1.15×</button>
     </div>
   </div>
 </section>
 
-<section class="resemble-card" id="resemble">
+<section class="process-card" id="process">
   <div class="row">
     <div>
-      <div class="tag">GITHUB AI DENOISE &amp; WIND REMOVAL</div>
-      <h2 style="margin:4px 0">เครื่องมือ AI ตัดเสียงลม &amp; ชุบชีวิตเสียงพากย์ (GitHub)</h2>
+      <div class="tag">STEP-BY-STEP VOICE PIPELINE</div>
+      <h2 style="margin:4px 0">สร้างคำสั่ง Process ทีละขั้น (ส่งให้ AI ทำจบทีเดียว)</h2>
     </div>
-    <button id="copy-resemble">คัดลอกคำสั่ง Resemble Enhance</button>
+    <button class="copy-big" id="copy-process">📋 คัดลอกคำสั่ง Process ส่งให้ AI</button>
   </div>
-  <p>ถ้าอัดเสียงกลางแจ้งหรือมีลมเป่าไมค์แรงจน EQ ธรรมดาเอาไม่อยู่ สามารถใช้โมเดล AI Open-Source บน GitHub เหล่านี้ล้างเสียงลมก่อนได้ครับ:</p>
-  <div class="gh-grid">
-    <div class="gh-item">
-      <strong>1. DeepFilterNet</strong>
-      <small>Rikorose/DeepFilterNet · ตัดลม/พัดลมเนียนและเร็วมาก (48kHz เบา รันได้ทั้ง CPU/GPU)</small>
-      <code>pip install deepfilternet &amp;&amp; deep-filter in.wav -o out.wav</code>
+
+  <div class="steps-grid">
+    <div class="step-box">
+      <div class="step-num">STEP 1 · AI WIND CUT</div>
+      <strong>ตัดเสียงลมด้วย AI (DeepFilterNet3)</strong>
+      <label class="chk"><input type="checkbox" id="p-ai" checked> เปิดใช้ DeepFilterNet3 ตัดลมก่อนแต่ง EQ</label>
+      <select id="p-atten" aria-label="ระดับตัดลม AI">
+        <option value="18">ระดับเบา (18 dB — ธรรมชาติสุด)</option>
+        <option value="35">ระดับกลาง (35 dB — ลมพัดลม/แอร์)</option>
+        <option value="100" selected>ระดับจัดเต็ม (100 dB — ลมแรง/กลางแจ้ง)</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="p-cut" checked> ตัดช่วงเงียบ (Dead Air) อัตโนมัติ</label>
     </div>
-    <div class="gh-item">
-      <strong>2. Resemble Enhance</strong>
-      <small>resemble-ai/resemble-enhance · ตัดลม + เติมเนื้อเสียงหนาฉ่ำระดับห้องอัด (CUDA GPU)</small>
-      <code id="resemble-cmd">resemble-enhance input_dir output_dir --device cuda</code>
+
+    <div class="step-box">
+      <div class="step-num">STEP 2 · VOICE EQ &amp; MASTER</div>
+      <strong>สูตรเสียงที่จำไว้จากแถบด้านบน</strong>
+      <div class="step-summary" id="step2-summary"></div>
+      <small style="color:#605d70">ปรับสไลเดอร์ด้านบนแล้วค่าในขั้นที่ 2 จะอัปเดตและจำให้อัตโนมัติ</small>
     </div>
-    <div class="gh-item">
-      <strong>3. ClearerVoice-Studio</strong>
-      <small>modelscope/ClearerVoice-Studio · โมเดล MossFormer2_SE_48K กู้เสียงลมแรง/เสียงก้อง</small>
-      <code>pip install clearvoice</code>
+
+    <div class="step-box">
+      <div class="step-num">STEP 3 · INPUT / OUTPUT FILES</div>
+      <strong>ตำแหน่งไฟล์ต้นฉบับ &amp; โฟลเดอร์ส่งออก</strong>
+      <input type="text" id="p-in" placeholder="ไฟล์ต้นฉบับ เช่น E:\tiktok\Hoco B10\เสียงพากย์.mp3">
+      <input type="text" id="p-out" placeholder="ตำแหน่ง Output เช่น E:\tiktok\Hoco B10\output\voice_clean.wav">
+      <small style="color:#605d70">จำตำแหน่งล่าสุดไว้ให้ในเครื่องอัตโนมัติ</small>
     </div>
   </div>
+
+  <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#5030ad">คำสั่ง Process ที่พร้อมส่งให้ AI (อัปเดตสดตามการตั้งค่า):</label>
+  <textarea class="cmd-preview" id="process-cmd" readonly></textarea>
 </section>
 
-<footer>W-Cut Voice Studio • ทำงานออฟไลน์ 100% บนเบราว์เซอร์ (Web Audio API) · ใช้งานคู่กับ Thai-Pop-Studio.html</footer>
+<footer>W-Cut Voice Studio • เปิดใช้งานได้ทันทีจากไฟล์ HTML ไม่ต้องรัน .bat · คู่กับ Thai-Pop-Studio.html</footer>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
+const LS_SAVED='wcut_voice_saved_presets_v1';
+const LS_PATHS='wcut_voice_paths_v1';
+
 const PRESETS=[
   {id:'raw',     name:'ต้นฉบับ',      sub:'ไม่แต่ง',          wind:0,   bass:0,   deep:0,   body:0,   mid:0,   pres:0,   air:0,   comp:0,  rev:0,  gain:0,   sp:1.0},
   {id:'tiktok',  name:'TikTok ป้ายยา', sub:'พุ่ง คม ตัดลม',    wind:110, bass:1.5, deep:2.5, body:1.0, mid:1.5, pres:3.5, air:2.5, comp:70, rev:8,  gain:4.5, sp:1.1},
@@ -258,32 +277,96 @@ const PRESETS=[
   {id:'resemble',name:'Resemble Style',sub:'ตัดลมแรง ใสคม',    wind:150, bass:1.0, deep:2.5, body:1.5, mid:2.0, pres:4.5, air:3.5, comp:80, rev:6,  gain:5.0, sp:1.1},
 ];
 
-let state={preset:'tiktok',wind:110,bass:1.5,deep:2.5,body:1.0,mid:1.5,pres:3.5,air:2.5,comp:70,rev:8,gain:4.5,sp:1.1,bypass:false};
-let actx=null, audioBuffer=null, origAudioBuffer=null, currentFile=null, aiCleaned=false, aiServerOnline=false;
-let sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
-let nodes={}, analyser=null, rafId=null;
-const API_BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8765';
-
-async function checkAiServer(){
-  const badge=$('ai-status');
-  try{
-    const r=await fetch(API_BASE+'/api/health',{cache:'no-store'});
-    const j=await r.json();
-    aiServerOnline=!!j.ok;
-    badge.className='ai-badge'+(aiServerOnline?' on':'');
-    badge.textContent=aiServerOnline?'🟢 DeepFilterNet3 พร้อมใช้งาน':'⚪ ไม่พบ deep-filter.exe';
-  }catch{
-    aiServerOnline=false;
-    badge.className='ai-badge';
-    badge.textContent='⚪ เปิดผ่าน Start-Voice-Studio.bat เพื่อใช้ AI';
+// Default user-saved preset from user's exact formula
+const DEFAULT_SAVED=[
+  {
+    name:'สูตรของฉัน (ทุ้มนุ่ม)',
+    preset:'raw', wind:110, bass:4.5, deep:8.0, body:-1.5, mid:-7.0, pres:0.5, air:-6.0, comp:0, rev:35, gain:2.0, sp:1.0,
+    aiDenoise:true, aiAtten:100, cutSilence:true
   }
-  updateAiBtn();
+];
+
+function loadSavedPresets(){
+  try{
+    const raw=localStorage.getItem(LS_SAVED);
+    if(raw){const arr=JSON.parse(raw); if(Array.isArray(arr)&&arr.length) return arr;}
+  }catch{}
+  return JSON.parse(JSON.stringify(DEFAULT_SAVED));
+}
+function storeSavedPresets(arr){
+  try{localStorage.setItem(LS_SAVED,JSON.stringify(arr))}catch{}
 }
 
-function updateAiBtn(){
-  $('ai-denoise-btn').disabled=!(aiServerOnline && currentFile);
-  $('ai-revert-btn').hidden=!aiCleaned;
+let savedPresets=loadSavedPresets();
+let activeSavedName=savedPresets[0]?.name||'';
+
+let state={
+  preset:'raw', wind:110, bass:4.5, deep:8.0, body:-1.5, mid:-7.0, pres:0.5, air:-6.0,
+  comp:0, rev:35, gain:2.0, sp:1.0, bypass:false,
+  aiDenoise:true, aiAtten:100, cutSilence:true
+};
+
+let actx=null, audioBuffer=null, sourceNode=null, playing=false, startAt=0, offsetSec=0, fileName='voice.mp3';
+let nodes={}, analyser=null, rafId=null;
+
+function loadPaths(){
+  try{
+    const p=JSON.parse(localStorage.getItem(LS_PATHS)||'{}');
+    $('p-in').value=p.inPath||'E:\\tiktok\\Hoco B10\\เสียงที่แก้.MP3';
+    $('p-out').value=p.outPath||'E:\\tiktok\\Hoco B10\\output\\voice_mastered.wav';
+  }catch{
+    $('p-in').value='E:\\tiktok\\Hoco B10\\เสียงที่แก้.MP3';
+    $('p-out').value='E:\\tiktok\\Hoco B10\\output\\voice_mastered.wav';
+  }
 }
+function savePaths(){
+  try{localStorage.setItem(LS_PATHS,JSON.stringify({inPath:$('p-in').value,outPath:$('p-out').value}))}catch{}
+}
+
+function renderSavedPresets(){
+  const box=$('saved-list');
+  box.replaceChildren();
+  savedPresets.forEach((sp,idx)=>{
+    const chip=document.createElement('div');
+    chip.className='saved-chip'+(activeSavedName===sp.name?' active':'');
+    const lbl=document.createElement('span');
+    lbl.textContent='⭐ '+sp.name;
+    lbl.onclick=()=>{
+      activeSavedName=sp.name;
+      state={...state,...sp,bypass:false};
+      syncUI();applyLiveParams();renderSavedPresets();
+    };
+    const del=document.createElement('button');
+    del.className='del'; del.title='ลบสูตรนี้'; del.textContent='×';
+    del.onclick=e=>{
+      e.stopPropagation();
+      savedPresets.splice(idx,1);
+      if(activeSavedName===sp.name) activeSavedName='';
+      storeSavedPresets(savedPresets);
+      renderSavedPresets();
+    };
+    chip.append(lbl,del);
+    box.append(chip);
+  });
+}
+
+$('save-preset-btn').onclick=()=>{
+  const nm=($('save-name').value||'').trim()||('สูตรของฉัน #'+(savedPresets.length+1));
+  const entry={
+    name:nm, preset:state.preset, wind:state.wind, bass:state.bass, deep:state.deep,
+    body:state.body, mid:state.mid, pres:state.pres, air:state.air, comp:state.comp,
+    rev:state.rev, gain:state.gain, sp:state.sp,
+    aiDenoise:state.aiDenoise, aiAtten:state.aiAtten, cutSilence:state.cutSilence
+  };
+  const i=savedPresets.findIndex(x=>x.name===nm);
+  if(i>=0) savedPresets[i]=entry; else savedPresets.unshift(entry);
+  activeSavedName=nm;
+  storeSavedPresets(savedPresets);
+  $('save-name').value='';
+  renderSavedPresets();
+  const btn=$('save-preset-btn');
+  const old=btn.textContent; btn.textContent='บันทึกแล้ว ✓'; setTimeout(()=>btn.textContent=old,1500);
+};
 
 function buildPresets(){
   const box=$('preset-tabs');
@@ -291,11 +374,12 @@ function buildPresets(){
   PRESETS.forEach(p=>{
     const b=document.createElement('button');
     b.dataset.id=p.id;
-    b.setAttribute('aria-pressed',state.preset===p.id);
+    b.setAttribute('aria-pressed',state.preset===p.id && !activeSavedName);
     b.innerHTML='<strong>'+p.name+'</strong><small>'+p.sub+'</small>';
     b.onclick=()=>{
+      activeSavedName='';
       state={...state,preset:p.id,wind:p.wind,bass:p.bass,deep:p.deep,body:p.body,mid:p.mid,pres:p.pres,air:p.air,comp:p.comp,rev:p.rev,gain:p.gain,sp:p.sp,bypass:(p.id==='raw')};
-      syncUI();applyLiveParams();
+      syncUI();applyLiveParams();renderSavedPresets();
     };
     box.append(b);
   });
@@ -306,15 +390,12 @@ function makeRoomImpulse(ctx, dur=0.18, decay=3.5){
   const buf=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let ch=0;ch<2;ch++){
     const d=buf.getChannelData(ch);
-    for(let i=0;i<len;i++){
-      d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
-    }
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
   }
   return buf;
 }
 
 function createChain(ctx, dest){
-  // 2x cascaded highpass = 24dB/oct steep Wind & Plosive Cut
   const hp1=ctx.createBiquadFilter(); hp1.type='highpass'; hp1.frequency.value=110; hp1.Q.value=0.71;
   const hp2=ctx.createBiquadFilter(); hp2.type='highpass'; hp2.frequency.value=110; hp2.Q.value=0.71;
   const bass=ctx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=90;
@@ -363,6 +444,40 @@ function applyLiveParams(){
   if(sourceNode) sourceNode.playbackRate.value=state.sp;
 }
 
+function buildProcessCommand(){
+  const inPath=($('p-in').value||'input.mp3').trim();
+  const outPath=($('p-out').value||'output_mastered.wav').trim();
+  const label=activeSavedName?('สูตร "'+activeSavedName+'"'):(PRESETS.find(x=>x.id===state.preset)?.name||'Custom');
+  const aiLine=state.aiDenoise
+    ? ('Step 1 [AI ตัดเสียงลม]: เปิดใช้ DeepFilterNet3 (--ai-denoise --ai-atten '+state.aiAtten+')')
+    : ('Step 1 [AI ตัดเสียงลม]: ปิด');
+  const cutLine=state.cutSilence?'ตัด Dead Air อัตโนมัติ':'ไม่ตัดช่วงเงียบ (--no-cut)';
+  const flags=[
+    '--preset '+state.preset,
+    state.aiDenoise?('--ai-denoise --ai-atten '+state.aiAtten):'',
+    state.cutSilence?'':'--no-cut',
+    '--wind-cut '+state.wind,
+    '--bass '+state.bass,
+    '--deep '+state.deep,
+    '--body '+state.body,
+    '--mid '+state.mid,
+    '--pres '+state.pres,
+    '--air '+state.air,
+    '--comp '+state.comp,
+    '--room '+state.rev,
+    '--gain '+state.gain,
+    '--speed '+state.sp
+  ].filter(Boolean).join(' ');
+
+  return [
+    'ช่วยทำ Process แต่งเสียงพากย์ตามขั้นตอนนี้ ($tiktok-voice-editor · '+label+'):',
+    '1) '+aiLine+' | '+cutLine,
+    '2) Step 2 [ปรับ EQ & ความดัง]: ตัดลม '+state.wind+'Hz | เบส '+state.bass+'dB | ทุ้ม '+state.deep+'dB | หนา '+state.body+'dB | กลาง '+state.mid+'dB | คม '+state.pres+'dB | ใส '+state.air+'dB | Comp '+state.comp+'% | Room '+state.rev+'% | Gain '+state.gain+'dB (จุดสีส้ม) | Speed '+state.sp+'x',
+    '3) Step 3 [ไฟล์เข้า → ส่งออก]: "'+inPath+'" → "'+outPath+'"',
+    'voice_pace command: python e:\\tiktok\\.agents\\skills\\tiktok-voice-editor\\scripts\\voice_pace.py "'+inPath+'" "'+outPath+'" '+flags
+  ].join('\n');
+}
+
 function syncUI(){
   const fmt=v=>(v>0?'+':'')+Number(v).toFixed(1)+' dB';
   $('s-wind').value=state.wind; $('v-wind').textContent=state.wind>0?(state.wind+' Hz'):'ปิด (OFF)';
@@ -376,11 +491,20 @@ function syncUI(){
   $('s-rev').value=state.rev;   $('v-rev').textContent=state.rev+'%';
   $('s-gain').value=state.gain; $('v-gain').textContent=fmt(state.gain);
   $('v-spd').textContent=state.sp.toFixed(2)+'×';
+  $('p-ai').checked=!!state.aiDenoise;
+  $('p-atten').value=String(state.aiAtten);
+  $('p-cut').checked=!!state.cutSilence;
   [...$('wind-row').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.w)===state.wind));
   [...$('speed-row').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.sp)===state.sp));
-  [...$('preset-tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===state.preset));
+  [...$('preset-tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===state.preset && !activeSavedName));
   $('ab-btn').textContent=state.bypass?'สลับฟัง: ต้นฉบับ (Bypass)':'สลับฟัง: เสียงแต่งแล้ว';
   $('ab-btn').setAttribute('aria-pressed',state.bypass);
+
+  $('step2-summary').textContent=
+    'ตัดลม '+state.wind+'Hz · เบส '+fmt(state.bass)+' · ทุ้ม '+fmt(state.deep)+' · หนา '+fmt(state.body)
+    +' · กลาง '+fmt(state.mid)+' · คม '+fmt(state.pres)+' · ใส '+fmt(state.air)
+    +' · Comp '+state.comp+'% · Room '+state.rev+'% · Gain '+fmt(state.gain)+' · '+state.sp+'x';
+  $('process-cmd').value=buildProcessCommand();
 }
 
 ['wind','bass','deep','body','mid','pres','air','comp','rev','gain'].forEach(k=>{
@@ -396,6 +520,11 @@ function syncUI(){
 [...$('speed-row').children].forEach(b=>{
   b.onclick=()=>{state.sp=Number(b.dataset.sp);syncUI();applyLiveParams()};
 });
+$('p-ai').onchange=()=>{state.aiDenoise=$('p-ai').checked;syncUI()};
+$('p-atten').onchange=()=>{state.aiAtten=Number($('p-atten').value);syncUI()};
+$('p-cut').onchange=()=>{state.cutSilence=$('p-cut').checked;syncUI()};
+$('p-in').oninput=()=>{savePaths();syncUI()};
+$('p-out').oninput=()=>{savePaths();syncUI()};
 
 function fmtTime(s){
   if(!isFinite(s)||s<0)return'00:00';
@@ -410,7 +539,7 @@ function drawWaveform(progress=0){
   g.fillStyle='#151326'; g.fillRect(0,0,W,H);
   if(!audioBuffer){
     g.fillStyle='#8c85b8'; g.font='16px "Noto Sans Thai",sans-serif'; g.textAlign='center';
-    g.fillText('คลิก Browse หรือลากไฟล์เสียง (.mp3 / .wav / .m4a) มาวางที่นี่',W/2,H/2+6);
+    g.fillText('คลิก Browse หรือลากไฟล์เสียง (.mp3 / .wav / .m4a) มาวางที่นี่เพื่อฟังสด',W/2,H/2+6);
     return;
   }
   const data=audioBuffer.getChannelData(0), step=Math.ceil(data.length/W);
@@ -426,69 +555,27 @@ function drawWaveform(progress=0){
 async function loadFile(file){
   if(!file)return;
   stopAudio();
-  currentFile=file;
-  aiCleaned=false;
   fileName=file.name;
   $('file-name').textContent=fileName;
+  // Auto-update filename inside Step 3 input/output while preserving folder path
+  const curIn=$('p-in').value.trim();
+  const dirIn=curIn.includes('\\')?curIn.slice(0,curIn.lastIndexOf('\\')+1):'';
+  if(dirIn){$('p-in').value=dirIn+fileName;}
+  const curOut=$('p-out').value.trim();
+  const dirOut=curOut.includes('\\')?curOut.slice(0,curOut.lastIndexOf('\\')+1):'';
+  const stem=fileName.replace(/\.[^.]+$/,'');
+  if(dirOut){$('p-out').value=dirOut+stem+'_mastered.wav';}
+  savePaths();
+
   if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
   const arr=await file.arrayBuffer();
   audioBuffer=await actx.decodeAudioData(arr);
-  origAudioBuffer=audioBuffer;
   offsetSec=0;
   $('play').disabled=false; $('ab-btn').disabled=false; $('export-wav').disabled=false;
   $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
   drawWaveform(0);
-  updateAiBtn();
+  syncUI();
 }
-
-$('ai-denoise-btn').onclick=async()=>{
-  if(!currentFile||!aiServerOnline)return;
-  stopAudio();
-  const btn=$('ai-denoise-btn');
-  const oldTxt=btn.textContent;
-  btn.disabled=true;
-  btn.textContent='⏳ AI กำลังล้างเสียงลม...';
-  try{
-    const atten=$('ai-strength').value;
-    const buf=await currentFile.arrayBuffer();
-    const res=await fetch(API_BASE+'/api/denoise?atten='+encodeURIComponent(atten)+'&pf=1',{
-      method:'POST',
-      headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(fileName)},
-      body:buf
-    });
-    if(!res.ok){
-      const err=await res.text();
-      throw new Error(err);
-    }
-    const sec=res.headers.get('X-Process-Seconds')||'';
-    const wavArr=await res.arrayBuffer();
-    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
-    audioBuffer=await actx.decodeAudioData(wavArr);
-    aiCleaned=true;
-    offsetSec=0;
-    drawWaveform(0);
-    $('time-display').textContent='00:00 / '+fmtTime(audioBuffer.duration);
-    $('ai-status').textContent='🟢 DeepFilterNet3 ล้างลมเสร็จแล้ว'+(sec?' ('+sec+' วิ)':'');
-    $('file-name').textContent='✨ [AI คลีน] '+fileName;
-  }catch(e){
-    alert('DeepFilterNet ไม่สามารถประมวลผลได้: '+e.message);
-  }finally{
-    btn.textContent=oldTxt;
-    updateAiBtn();
-  }
-};
-
-$('ai-revert-btn').onclick=()=>{
-  if(!origAudioBuffer)return;
-  stopAudio();
-  audioBuffer=origAudioBuffer;
-  aiCleaned=false;
-  offsetSec=0;
-  drawWaveform(0);
-  $('file-name').textContent=fileName;
-  $('ai-status').textContent='🟢 DeepFilterNet3 พร้อมใช้งาน';
-  updateAiBtn();
-};
 
 function stopAudio(){
   if(sourceNode){try{sourceNode.stop()}catch{} sourceNode.disconnect(); sourceNode=null}
@@ -590,28 +677,30 @@ $('export-wav').onclick=async()=>{
   const blob=bufferToWav(rendered);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=fileName.replace(/\.[^.]+$/,'')+'_'+state.preset+'.wav';
+  a.download=fileName.replace(/\.[^.]+$/,'')+'_mastered.wav';
   a.click();
-  $('export-wav').textContent='⬇ บันทึกไฟล์ .WAV';
+  $('export-wav').textContent='⬇ บันทึกไฟล์ .WAV ทันที';
 };
 
-async function copyStr(s,btn){
-  try{await navigator.clipboard.writeText(s);const old=btn.textContent;btn.textContent='คัดลอกแล้ว ✓';setTimeout(()=>btn.textContent=old,1800)}
-  catch{$('cmd').value=s;$('cmd').hidden=false;$('cmd').select()}
+async function copyCmd(btn){
+  const s=buildProcessCommand();
+  try{
+    await navigator.clipboard.writeText(s);
+    const old=btn.textContent; btn.textContent='คัดลอก Process แล้ว ✓';
+    setTimeout(()=>btn.textContent=old,1800);
+  }catch{
+    $('process-cmd').select();
+    document.execCommand('copy');
+  }
 }
+$('copy-quick').onclick=()=>copyCmd($('copy-quick'));
+$('copy-process').onclick=()=>copyCmd($('copy-process'));
 
-$('copy-preset').onclick=()=>{
-  const p=PRESETS.find(x=>x.id===state.preset)||PRESETS[1];
-  const s='ใช้สูตรแต่งเสียงพากย์ $tiktok-voice-editor แบบ '+p.name
-    +' | ตัดลม '+state.wind+'Hz | เบส '+state.bass+'dB | ทุ้ม '+state.deep+'dB | หนา '+state.body+'dB | กลาง '+state.mid+'dB'
-    +' | คม '+state.pres+'dB | ใส '+state.air+'dB | Comp '+state.comp+'% | Room '+state.rev+'% | Gain '+state.gain+'dB (จุดสีส้ม)'
-    +' | Speed '+state.sp+'x | voice_pace flags: --preset '+state.preset+' --wind-cut '+state.wind
-    +' --bass '+state.bass+' --deep '+state.deep+' --body '+state.body+' --mid '+state.mid+' --speed '+state.sp;
-  copyStr(s,$('copy-preset'));
-};
-$('copy-resemble').onclick=()=>copyStr($('resemble-cmd').textContent,$('copy-resemble'));
-
-buildPresets();syncUI();drawWaveform(0);checkAiServer();
+loadPaths();
+buildPresets();
+renderSavedPresets();
+syncUI();
+drawWaveform(0);
 </script>
 </body>
 </html>

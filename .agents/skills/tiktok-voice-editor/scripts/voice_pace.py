@@ -18,6 +18,47 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+
+
+def find_deep_filter() -> pathlib.Path | None:
+    here = pathlib.Path(__file__).resolve().parent
+    candidates = [
+        here.parent / "bin" / "deep-filter.exe",
+        here.parents[3] / "W-Cut" / "bin" / "deep-filter.exe",
+        pathlib.Path(r"E:\tiktok\W-Cut\bin\deep-filter.exe"),
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    found = shutil.which("deep-filter")
+    return pathlib.Path(found) if found else None
+
+
+def run_deep_filter(ffmpeg: str, src_path: pathlib.Path, out_wav: pathlib.Path, atten_db: int = 100) -> pathlib.Path:
+    df_exe = find_deep_filter()
+    if not df_exe:
+        raise RuntimeError("deep-filter.exe not found in bin/")
+    with tempfile.TemporaryDirectory(prefix="vp_df_") as tmp:
+        tmp_dir = pathlib.Path(tmp)
+        wav48 = tmp_dir / "in_48k.wav"
+        df_out = tmp_dir / "out"
+        df_out.mkdir()
+        r1 = subprocess.run(
+            [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_path), "-ar", "48000", "-c:a", "pcm_s16le", str(wav48)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r1.returncode != 0 or not wav48.exists():
+            raise RuntimeError(f"FFmpeg 48k conversion failed:\n{r1.stderr}")
+        r2 = subprocess.run(
+            [str(df_exe), "-D", "--pf", "-a", str(max(0, min(100, atten_db))), "-o", str(df_out), str(wav48)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        cleaned = df_out / wav48.name
+        if r2.returncode != 0 or not cleaned.exists():
+            raise RuntimeError(f"DeepFilterNet3 failed:\n{r2.stderr or r2.stdout}")
+        shutil.copy2(cleaned, out_wav)
+    return out_wav
 
 
 def get_ffmpeg_exe() -> str:
@@ -122,11 +163,11 @@ def measure_volume(ffmpeg: str, audio_path: pathlib.Path) -> tuple[float, float]
 
 
 VOICE_PRESET_PARAMS = {
-    "raw":      dict(wind=0,   bass=0.0, deep=0.0, body=0.0, mid=0.0, pres=0.0, air=0.0, comp=None, room=False),
-    "tiktok":   dict(wind=110, bass=1.5, deep=2.5, body=1.0, mid=1.5, pres=3.5, air=2.5, comp="acompressor=threshold=-22dB:ratio=3.5:attack=8:release=90:makeup=3", room=False),
-    "podcast":  dict(wind=90,  bass=3.5, deep=4.5, body=2.5, mid=0.5, pres=2.0, air=1.5, comp="acompressor=threshold=-24dB:ratio=4.0:attack=8:release=100:makeup=3.5", room=False),
-    "studio":   dict(wind=100, bass=2.0, deep=3.5, body=2.0, mid=1.0, pres=3.0, air=2.0, comp="acompressor=threshold=-22dB:ratio=3.2:attack=8:release=90:makeup=3", room=True),
-    "resemble": dict(wind=150, bass=1.0, deep=2.5, body=1.5, mid=2.0, pres=4.5, air=3.5, comp="acompressor=threshold=-25dB:ratio=4.2:attack=6:release=80:makeup=4", room=False),
+    "raw":      dict(wind=0,   bass=0.0, deep=0.0, body=0.0, mid=0.0, pres=0.0, air=0.0, comp=0,  room=0,  gain=0.0),
+    "tiktok":   dict(wind=110, bass=1.5, deep=2.5, body=1.0, mid=1.5, pres=3.5, air=2.5, comp=70, room=8,  gain=4.5),
+    "podcast":  dict(wind=90,  bass=3.5, deep=4.5, body=2.5, mid=0.5, pres=2.0, air=1.5, comp=75, room=10, gain=4.0),
+    "studio":   dict(wind=100, bass=2.0, deep=3.5, body=2.0, mid=1.0, pres=3.0, air=2.0, comp=65, room=18, gain=4.0),
+    "resemble": dict(wind=150, bass=1.0, deep=2.5, body=1.5, mid=2.0, pres=4.5, air=3.5, comp=80, room=6,  gain=5.0),
 }
 
 
@@ -137,18 +178,20 @@ def build_fx_chain(
     deep: float | None = None,
     body: float | None = None,
     mid: float | None = None,
+    pres: float | None = None,
+    air: float | None = None,
+    comp: int | None = None,
+    room: int | None = None,
+    gain: float | None = None,
 ) -> str:
     p = dict(VOICE_PRESET_PARAMS.get(preset, VOICE_PRESET_PARAMS["tiktok"]))
-    if wind_cut is not None:
-        p["wind"] = wind_cut
-    if bass is not None:
-        p["bass"] = bass
-    if deep is not None:
-        p["deep"] = deep
-    if body is not None:
-        p["body"] = body
-    if mid is not None:
-        p["mid"] = mid
+    overrides = {
+        "wind": wind_cut, "bass": bass, "deep": deep, "body": body,
+        "mid": mid, "pres": pres, "air": air, "comp": comp, "room": room, "gain": gain,
+    }
+    for k, v in overrides.items():
+        if v is not None:
+            p[k] = v
 
     filters: list[str] = []
     if p["wind"] and p["wind"] > 0:
@@ -167,10 +210,18 @@ def build_fx_chain(
         filters.append(f"equalizer=f=3500:t=q:w=1.0:g={p['pres']:.1f}")
     if p["air"]:
         filters.append(f"treble=g={p['air']:.1f}:f=10000")
-    if p["comp"]:
-        filters.append(p["comp"])
-    if p["room"]:
-        filters.append("aecho=0.88:0.88:16:0.12")
+    if p["comp"] and p["comp"] > 0:
+        c_pct = max(0, min(100, int(p["comp"])))
+        thresh = -12.0 - (c_pct / 100.0) * 16.0
+        ratio = 1.0 + (c_pct / 100.0) * 4.5
+        makeup = 1.0 + (c_pct / 100.0) * 3.0
+        filters.append(f"acompressor=threshold={thresh:.1f}dB:ratio={ratio:.2f}:attack=8:release=90:makeup={makeup:.1f}")
+    if p["room"] and p["room"] > 0:
+        r_pct = max(0, min(35, int(p["room"])))
+        decay = round(0.06 + (r_pct / 35.0) * 0.24, 3)
+        filters.append(f"aecho=0.88:0.88:18:{decay}")
+    if p["gain"]:
+        filters.append(f"volume={p['gain']:.1f}dB")
     return ",".join(filters)
 
 
@@ -186,52 +237,72 @@ def process_voice(
     deep: float | None = None,
     body: float | None = None,
     mid: float | None = None,
+    pres: float | None = None,
+    air: float | None = None,
+    comp: int | None = None,
+    room: int | None = None,
+    gain: float | None = None,
+    ai_denoise: bool = False,
+    ai_atten: int = 100,
+    no_cut: bool = False,
 ) -> float:
     ffmpeg = get_ffmpeg_exe()
     raw_mean, raw_max = measure_volume(ffmpeg, input_path)
-    intervals = detect_speech_intervals(ffmpeg, input_path, noise_db=noise_db, min_silence=min_silence)
-    if not intervals:
-        raise RuntimeError(f"No speech detected in {input_path}")
 
-    parts = []
-    labels = []
-    for i, (a, b) in enumerate(intervals):
-        parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
-        labels.append(f"[s{i}]")
+    tmp_ai_dir = None
+    work_input = input_path
+    try:
+        if ai_denoise:
+            tmp_ai_dir = tempfile.TemporaryDirectory(prefix="vp_ai_")
+            ai_wav = pathlib.Path(tmp_ai_dir.name) / "ai_cleaned.wav"
+            run_deep_filter(ffmpeg, input_path, ai_wav, atten_db=ai_atten)
+            work_input = ai_wav
+            print(f"  Step 1 [DeepFilterNet3]: AI wind/noise removal complete (atten={ai_atten} dB)")
 
-    # Apply Wind Cut + EQ (Bass/Deep/Body/Mid/Pres/Air) + Compressor then Orange Zone (-13 LUFS)
-    fx = build_fx_chain(preset=preset, wind_cut=wind_cut, bass=bass, deep=deep, body=body, mid=mid)
-    fx_chain = f"{fx}," if fx else ""
-    tail = f"atempo={speed:.3f},{fx_chain}loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
-    if len(labels) == 1:
-        parts.append(f"{labels[0]}{tail}")
-    else:
-        parts.append(f"{''.join(labels)}concat=n={len(labels)}:v=0:a=1,{tail}")
+        if no_cut:
+            intervals = [(0.0, probe_duration(ffmpeg, work_input))]
+        else:
+            intervals = detect_speech_intervals(ffmpeg, work_input, noise_db=noise_db, min_silence=min_silence)
+            if not intervals:
+                raise RuntimeError(f"No speech detected in {work_input}")
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    codec_args = (
-        ["-c:a", "libmp3lame", "-b:a", "192k"]
-        if output_path.suffix.lower() == ".mp3"
-        else ["-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le"]
-    )
-    cmd = [
-        ffmpeg,
-        "-y",
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-i",
-        str(input_path),
-        "-filter_complex",
-        ";".join(parts),
-        "-map",
-        "[aout]",
-        *codec_args,
-        str(output_path),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if res.returncode != 0:
-        raise RuntimeError(f"FFmpeg failed:\n{res.stderr}")
+        parts = []
+        labels = []
+        for i, (a, b) in enumerate(intervals):
+            parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[s{i}]")
+            labels.append(f"[s{i}]")
+
+        fx = build_fx_chain(
+            preset=preset, wind_cut=wind_cut, bass=bass, deep=deep, body=body,
+            mid=mid, pres=pres, air=air, comp=comp, room=room, gain=gain,
+        )
+        fx_chain = f"{fx}," if fx else ""
+        tail = f"atempo={speed:.3f},{fx_chain}loudnorm=I=-13:TP=-2.0:LRA=9,alimiter=limit=0.84[aout]"
+        if len(labels) == 1:
+            parts.append(f"{labels[0]}{tail}")
+        else:
+            parts.append(f"{''.join(labels)}concat=n={len(labels)}:v=0:a=1,{tail}")
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        codec_args = (
+            ["-c:a", "libmp3lame", "-b:a", "192k"]
+            if output_path.suffix.lower() == ".mp3"
+            else ["-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le"]
+        )
+        cmd = [
+            ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+            "-i", str(work_input),
+            "-filter_complex", ";".join(parts),
+            "-map", "[aout]",
+            *codec_args,
+            str(output_path),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if res.returncode != 0:
+            raise RuntimeError(f"FFmpeg failed:\n{res.stderr}")
+    finally:
+        if tmp_ai_dir is not None:
+            tmp_ai_dir.cleanup()
 
     # Auto-check: if voiceover mean is still below -15 dB, apply extra makeup gain into Orange Zone
     out_mean, out_max = measure_volume(ffmpeg, output_path)
@@ -262,23 +333,31 @@ def process_voice(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Remove dead air and apply TikTok 1.1x voice pacing.")
+    parser = argparse.ArgumentParser(description="AI Wind Removal + EQ + TikTok voice pacing processor.")
     parser.add_argument("input", type=pathlib.Path, help="Raw voiceover file (.mp3/.m4a/.wav)")
     parser.add_argument("output", type=pathlib.Path, help="Processed output file (.mp3/.wav)")
     parser.add_argument("--speed", type=float, default=1.1, help="Playback speed (default: 1.1)")
     parser.add_argument("--noise", default="-35dB", help="Silence threshold (default: -35dB)")
     parser.add_argument("--min-silence", type=float, default=0.22, help="Min silence duration to cut (s)")
+    parser.add_argument("--no-cut", action="store_true", help="Skip dead-air silence removal")
+    parser.add_argument("--ai-denoise", action="store_true", help="Run DeepFilterNet3 AI wind/noise removal first")
+    parser.add_argument("--ai-atten", type=int, default=100, help="DeepFilterNet3 attenuation dB (18/35/100)")
     parser.add_argument(
         "--preset",
         default="tiktok",
         choices=list(VOICE_PRESET_PARAMS.keys()),
         help="Voice mastering preset synced with Voice-Studio.html (default: tiktok)",
     )
-    parser.add_argument("--wind-cut", type=int, default=None, help="Wind/plosive highpass cut Hz (e.g. 0, 80, 110, 160, 220)")
+    parser.add_argument("--wind-cut", type=int, default=None, help="Wind/plosive highpass cut Hz")
     parser.add_argument("--bass", type=float, default=None, help="Bass EQ gain dB at 90Hz")
     parser.add_argument("--deep", type=float, default=None, help="Deep/Low EQ gain dB at 180Hz")
     parser.add_argument("--body", type=float, default=None, help="Body/Thick EQ gain dB at 320Hz")
     parser.add_argument("--mid", type=float, default=None, help="Mid EQ gain dB at 1.2kHz")
+    parser.add_argument("--pres", type=float, default=None, help="Presence EQ gain dB at 3.5kHz")
+    parser.add_argument("--air", type=float, default=None, help="Air EQ gain dB at 10kHz")
+    parser.add_argument("--comp", type=int, default=None, help="Compressor strength 0-100")
+    parser.add_argument("--room", type=int, default=None, help="Studio room ambience 0-35")
+    parser.add_argument("--gain", type=float, default=None, help="Extra gain dB before Orange Zone")
     args = parser.parse_args()
 
     process_voice(
@@ -293,6 +372,14 @@ def main() -> int:
         args.deep,
         args.body,
         args.mid,
+        args.pres,
+        args.air,
+        args.comp,
+        args.room,
+        args.gain,
+        args.ai_denoise,
+        args.ai_atten,
+        args.no_cut,
     )
     return 0
 
